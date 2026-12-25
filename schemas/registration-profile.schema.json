@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gatewan.example/schemas/registration-profile.schema.json",
+  "title": "Gate Wan Registration Profile",
+  "description": "Registration profile model with independent education and employment statuses.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "country_iso2",
+    "education_status_id",
+    "employment_status_id"
+  ],
+  "properties": {
+    "country_iso2": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    },
+    "education_status_id": {
+      "type": "string",
+      "enum": [
+        "EDU-NOT-STUDENT",
+        "EDU-UNIVERSITY-STUDENT",
+        "EDU-SCHOOL-STUDENT"
+      ]
+    },
+    "employment_status_id": {
+      "type": "string",
+      "enum": [
+        "WORK-EMPLOYED",
+        "WORK-UNEMPLOYED"
+      ]
+    },
+    "category_id": { "type": "string", "minLength": 1 },
+    "job_id": { "type": "string", "minLength": 1 },
+    "sub_job_id": { "type": ["string", "null"] },
+    "org_type_id": { "type": ["string", "null"] },
+    "economic_sector_id": { "type": ["string", "null"] },
+    "workplace_name": { "type": ["string", "null"], "maxLength": 300 },
+    "organization_id": { "type": ["string", "null"] },
+    "employment_type_id": { "type": ["string", "null"] }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "employment_status_id": { "const": "WORK-EMPLOYED" }
+        },
+        "required": ["employment_status_id"]
+      },
+      "then": {
+        "required": ["category_id", "job_id"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "employment_status_id": { "const": "WORK-UNEMPLOYED" }
+        },
+        "required": ["employment_status_id"]
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            { "required": ["category_id"] },
+            { "required": ["job_id"] },
+            { "required": ["sub_job_id"] },
+            { "required": ["org_type_id"] },
+            { "required": ["economic_sector_id"] },
+            { "required": ["workplace_name"] },
+            { "required": ["organization_id"] },
+            { "required": ["employment_type_id"] }
+          ]
+        }
+      }
+    }
+  ],
+  "$comment": "education_status_id is deliberately independent of employment_status_id. Never derive one from the other."
+}
