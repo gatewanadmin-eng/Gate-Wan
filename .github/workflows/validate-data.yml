@@ -30,6 +30,8 @@ jobs:
         run: python tools/assemble_gatewan_job.py
       - name: Validate job dataset
         run: python tools/validate_gatewan_job.py
+      - name: Test registration status model
+        run: python -m unittest discover -s tests -v
       - name: Validate JSON syntax
         run: |
           python -m json.tool data/gatewan_job.json > /dev/null
