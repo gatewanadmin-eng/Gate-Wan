@@ -1,0 +1,24 @@
+[package]
+name = "gatewan_translate"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Gate Wan offline translation core (candle + Marian/OPUS-MT)"
+
+[lib]
+name = "gatewan_translate"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow = "1.0"
+candle-core = "0.11.1"
+candle-nn = "0.11.1"
+candle-transformers = "0.11.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokenizers = { version = "0.22.0", default-features = false, features = ["fancy-regex"] }
+
+[profile.release]
+opt-level = 2
+lto = false
+debug = false

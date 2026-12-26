@@ -34,3 +34,6 @@ Thumbs.db
 *.log
 coverage/
 *.tmp
+
+# Rust build output
+rust/target/

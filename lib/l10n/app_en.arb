@@ -1,0 +1,71 @@
+{
+  "@@locale": "en",
+  "appTitle": "Gate Wan, digital services network",
+  "slogan": "Gate Wan, digital services network",
+  "logIn": "Log in",
+  "signUp": "Sign up",
+  "language": "Language",
+  "languageSystem": "System language",
+  "languageEnglish": "English",
+  "languagePersian": "فارسی",
+  "translationTitle": "Translation",
+  "translationTarget": "Translate from English to:",
+  "translationInputLabel": "Text to translate",
+  "translationInputHint": "Type a sentence...",
+  "translateButton": "Translate",
+  "translating": "Translating...",
+  "cancel": "Cancel",
+  "resultLabel": "Translation",
+  "modelSectionTitle": "Translation model",
+  "modelNotDownloaded": "The model is not downloaded.",
+  "modelDownloaded": "The model is ready.",
+  "modelCorrupted": "Model files are incomplete. Delete and download again.",
+  "download": "Download",
+  "downloadingProgress": "Downloading {percent}%",
+  "@downloadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadPaused": "Download stopped. You can resume it later.",
+  "deleteModel": "Delete model",
+  "retry": "Retry",
+  "errNoInternet": "No internet connection. Check your connection and try again.",
+  "errNoSpace": "Not enough free disk space. Needed: {needed} MB, available: {available} MB.",
+  "@errNoSpace": {
+    "placeholders": {
+      "needed": {
+        "type": "int"
+      },
+      "available": {
+        "type": "int"
+      }
+    }
+  },
+  "errChecksum": "The downloaded file is corrupted (checksum mismatch). Try again.",
+  "errModelMissing": "The translation model is not downloaded yet.",
+  "errUnsupportedLanguage": "This language is not supported by the available model.",
+  "errEngineUnavailable": "The translation engine is not available on this device.",
+  "errRamLow": "Not enough free memory to run translation.",
+  "errCancelled": "Translation was cancelled.",
+  "errTranslateFailed": "Translation failed: {message}",
+  "@errTranslateFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "errDownloadFailed": "Download failed: {message}",
+  "@errDownloadFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "unsupportedLanguageNote": "This language has no offline engine yet. English fallback is shown.",
+  "aboutTranslation": "On-device translation. No text leaves this device."
+}

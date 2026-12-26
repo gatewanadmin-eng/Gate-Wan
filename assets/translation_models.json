@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "models": [
+    {
+      "id": "opus-mt-en-fr",
+      "from": "en",
+      "to": "fr",
+      "title": "OPUS-MT English → French",
+      "license": "CC-BY-4.0",
+      "source": "https://github.com/Helsinki-NLP/Opus-MT (Helsinki-NLP/opus-mt-en-fr)",
+      "files": [
+        {
+          "name": "config.json",
+          "url": "https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/translate-models-v1/config.json",
+          "size": 1416,
+          "sha256": "df92c371911b45282caac6101fe7e7f5d5e9af7f9a99356067ffe306278ce72b"
+        },
+        {
+          "name": "source.spm",
+          "url": "https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/translate-models-v1/source.spm",
+          "size": 778395,
+          "sha256": "173e9f493a668fe396d599e28d414a201193094e6ffd7a4678e5aab0f6d3d838"
+        },
+        {
+          "name": "target.spm",
+          "url": "https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/translate-models-v1/target.spm",
+          "size": 802397,
+          "sha256": "78d0e717c77053f1c4b856d8661d9cb87c64f083a35418c087b9146300e4f585"
+        },
+        {
+          "name": "vocab.json",
+          "url": "https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/translate-models-v1/vocab.json",
+          "size": 1339166,
+          "sha256": "945c604346ce15ce4aff9001001e7f925e336d942c4087017f191871162cbdc4"
+        },
+        {
+          "name": "model.safetensors",
+          "url": "https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/translate-models-v1/model.safetensors",
+          "size": 544573032,
+          "sha256": "0edf187213551519f63a863cfa5098ad36f7bf2bc1567fa4bf9be7ce7f8ad911"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3071 @@
+{
+ "schema": 1,
+ "ui": {
+  "supported": [
+   "en",
+   "fa"
+  ],
+  "fallback": "en",
+  "note": "Only languages with a complete reviewed ARB file are UI-supported. Others fall back to English."
+ },
+ "engines": {
+  "opus_mt": {
+   "name": "OPUS-MT (Marian, candle, CPU)",
+   "license": "CC-BY-4.0",
+   "note": "Coverage is computed from Helsinki-NLP/OPUS-MT-train model directory pairs that directly involve English. Pair weights are hosted separately in GitHub Releases."
+  }
+ },
+ "countries": {
+  "AF": [
+   "fa",
+   "ps"
+  ],
+  "AL": [
+   "sq"
+  ],
+  "DZ": [
+   "ar",
+   "kab"
+  ],
+  "AD": [
+   "ca"
+  ],
+  "AO": [
+   "pt"
+  ],
+  "AG": [
+   "en"
+  ],
+  "AR": [
+   "es"
+  ],
+  "AM": [
+   "hy"
+  ],
+  "AU": [
+   "en"
+  ],
+  "AT": [
+   "de"
+  ],
+  "AZ": [
+   "az"
+  ],
+  "BS": [
+   "en"
+  ],
+  "BH": [
+   "ar"
+  ],
+  "BD": [
+   "bn"
+  ],
+  "BB": [
+   "en"
+  ],
+  "BY": [
+   "be",
+   "ru"
+  ],
+  "BE": [
+   "nl",
+   "fr",
+   "de"
+  ],
+  "BZ": [
+   "en",
+   "es"
+  ],
+  "BJ": [
+   "fr"
+  ],
+  "BT": [
+   "dz"
+  ],
+  "BO": [
+   "es",
+   "ay",
+   "qu",
+   "gn"
+  ],
+  "BA": [
+   "bs",
+   "hr",
+   "sr"
+  ],
+  "BW": [
+   "en",
+   "tn"
+  ],
+  "BR": [
+   "pt"
+  ],
+  "BN": [
+   "ms"
+  ],
+  "BG": [
+   "bg"
+  ],
+  "BF": [
+   "fr"
+  ],
+  "BI": [
+   "fr",
+   "rn"
+  ],
+  "CV": [
+   "pt"
+  ],
+  "KH": [
+   "km"
+  ],
+  "CM": [
+   "fr",
+   "en"
+  ],
+  "CA": [
+   "en",
+   "fr"
+  ],
+  "CF": [
+   "fr",
+   "sg"
+  ],
+  "TD": [
+   "fr",
+   "ar"
+  ],
+  "CL": [
+   "es"
+  ],
+  "CN": [
+   "zh"
+  ],
+  "CO": [
+   "es"
+  ],
+  "KM": [
+   "ar",
+   "fr"
+  ],
+  "CG": [
+   "fr",
+   "ln"
+  ],
+  "CD": [
+   "fr",
+   "ln",
+   "kg",
+   "lu",
+   "sw"
+  ],
+  "CR": [
+   "es"
+  ],
+  "CI": [
+   "fr"
+  ],
+  "HR": [
+   "hr"
+  ],
+  "CU": [
+   "es"
+  ],
+  "CY": [
+   "el",
+   "tr"
+  ],
+  "CZ": [
+   "cs"
+  ],
+  "DK": [
+   "da"
+  ],
+  "DJ": [
+   "fr",
+   "ar"
+  ],
+  "DM": [
+   "en"
+  ],
+  "DO": [
+   "es"
+  ],
+  "EC": [
+   "es"
+  ],
+  "EG": [
+   "ar"
+  ],
+  "SV": [
+   "es"
+  ],
+  "GQ": [
+   "es",
+   "fr",
+   "pt"
+  ],
+  "ER": [
+   "ti",
+   "ar",
+   "en"
+  ],
+  "EE": [
+   "et"
+  ],
+  "SZ": [
+   "en",
+   "ss"
+  ],
+  "ET": [
+   "am",
+   "om",
+   "so",
+   "ti"
+  ],
+  "FJ": [
+   "en",
+   "fj",
+   "hi"
+  ],
+  "FI": [
+   "fi",
+   "sv"
+  ],
+  "FR": [
+   "fr"
+  ],
+  "GA": [
+   "fr"
+  ],
+  "GM": [
+   "en"
+  ],
+  "GE": [
+   "ka"
+  ],
+  "DE": [
+   "de"
+  ],
+  "GH": [
+   "en"
+  ],
+  "GR": [
+   "el"
+  ],
+  "GD": [
+   "en"
+  ],
+  "GT": [
+   "es"
+  ],
+  "GN": [
+   "fr"
+  ],
+  "GW": [
+   "pt"
+  ],
+  "GY": [
+   "en"
+  ],
+  "HT": [
+   "fr",
+   "ht"
+  ],
+  "HN": [
+   "es"
+  ],
+  "HU": [
+   "hu"
+  ],
+  "IS": [
+   "is"
+  ],
+  "IN": [
+   "hi",
+   "en"
+  ],
+  "ID": [
+   "id"
+  ],
+  "IR": [
+   "fa"
+  ],
+  "IQ": [
+   "ar",
+   "ku"
+  ],
+  "IE": [
+   "en",
+   "ga"
+  ],
+  "IL": [
+   "he",
+   "ar"
+  ],
+  "IT": [
+   "it"
+  ],
+  "JM": [
+   "en"
+  ],
+  "JP": [
+   "ja"
+  ],
+  "JO": [
+   "ar"
+  ],
+  "KZ": [
+   "kk",
+   "ru"
+  ],
+  "KE": [
+   "en",
+   "sw"
+  ],
+  "KI": [
+   "en",
+   "gil"
+  ],
+  "KP": [
+   "ko"
+  ],
+  "KR": [
+   "ko"
+  ],
+  "KW": [
+   "ar"
+  ],
+  "KG": [
+   "ky",
+   "ru"
+  ],
+  "LA": [
+   "lo"
+  ],
+  "LV": [
+   "lv"
+  ],
+  "LB": [
+   "ar"
+  ],
+  "LS": [
+   "en",
+   "st"
+  ],
+  "LR": [
+   "en"
+  ],
+  "LY": [
+   "ar"
+  ],
+  "LI": [
+   "de"
+  ],
+  "LT": [
+   "lt"
+  ],
+  "LU": [
+   "fr",
+   "de",
+   "lb"
+  ],
+  "MG": [
+   "mg",
+   "fr"
+  ],
+  "MW": [
+   "en",
+   "ny"
+  ],
+  "MY": [
+   "ms"
+  ],
+  "MV": [
+   "dv"
+  ],
+  "ML": [
+   "fr"
+  ],
+  "MT": [
+   "mt",
+   "en"
+  ],
+  "MH": [
+   "en",
+   "mh"
+  ],
+  "MR": [
+   "ar"
+  ],
+  "MU": [
+   "en",
+   "fr"
+  ],
+  "MX": [
+   "es"
+  ],
+  "FM": [
+   "en"
+  ],
+  "MD": [
+   "ro"
+  ],
+  "MC": [
+   "fr"
+  ],
+  "MN": [
+   "mn"
+  ],
+  "ME": [
+   "sr"
+  ],
+  "MA": [
+   "ar",
+   "zgh"
+  ],
+  "MZ": [
+   "pt"
+  ],
+  "MM": [
+   "my"
+  ],
+  "NA": [
+   "en"
+  ],
+  "NR": [
+   "en",
+   "na"
+  ],
+  "NP": [
+   "ne"
+  ],
+  "NL": [
+   "nl"
+  ],
+  "NZ": [
+   "en",
+   "mi"
+  ],
+  "NI": [
+   "es"
+  ],
+  "NE": [
+   "fr"
+  ],
+  "NG": [
+   "en"
+  ],
+  "MK": [
+   "mk"
+  ],
+  "NO": [
+   "nb",
+   "nn"
+  ],
+  "OM": [
+   "ar"
+  ],
+  "PK": [
+   "ur",
+   "en"
+  ],
+  "PW": [
+   "en"
+  ],
+  "PS": [
+   "ar"
+  ],
+  "PA": [
+   "es"
+  ],
+  "PG": [
+   "en",
+   "tpi"
+  ],
+  "PY": [
+   "es",
+   "gn"
+  ],
+  "PE": [
+   "es",
+   "qu",
+   "ay"
+  ],
+  "PH": [
+   "fil",
+   "en"
+  ],
+  "PL": [
+   "pl"
+  ],
+  "PT": [
+   "pt"
+  ],
+  "QA": [
+   "ar"
+  ],
+  "RO": [
+   "ro"
+  ],
+  "RU": [
+   "ru"
+  ],
+  "RW": [
+   "rw",
+   "en",
+   "fr"
+  ],
+  "KN": [
+   "en"
+  ],
+  "LC": [
+   "en"
+  ],
+  "VC": [
+   "en"
+  ],
+  "WS": [
+   "sm",
+   "en"
+  ],
+  "SM": [
+   "it"
+  ],
+  "ST": [
+   "pt"
+  ],
+  "SA": [
+   "ar"
+  ],
+  "SN": [
+   "fr",
+   "wo"
+  ],
+  "RS": [
+   "sr"
+  ],
+  "SC": [
+   "en",
+   "fr"
+  ],
+  "SL": [
+   "en"
+  ],
+  "SG": [
+   "en",
+   "ms",
+   "zh",
+   "ta"
+  ],
+  "SK": [
+   "sk"
+  ],
+  "SI": [
+   "sl"
+  ],
+  "SB": [
+   "en"
+  ],
+  "SO": [
+   "so",
+   "ar"
+  ],
+  "ZA": [
+   "en",
+   "af",
+   "zu",
+   "xh",
+   "nso",
+   "tn",
+   "st",
+   "ts",
+   "ss",
+   "ve",
+   "nr"
+  ],
+  "SS": [
+   "en"
+  ],
+  "ES": [
+   "es"
+  ],
+  "LK": [
+   "si",
+   "ta"
+  ],
+  "SD": [
+   "ar",
+   "en"
+  ],
+  "SR": [
+   "nl"
+  ],
+  "SE": [
+   "sv"
+  ],
+  "CH": [
+   "de",
+   "fr",
+   "it",
+   "rm"
+  ],
+  "SY": [
+   "ar"
+  ],
+  "TJ": [
+   "tg",
+   "ru"
+  ],
+  "TZ": [
+   "sw",
+   "en"
+  ],
+  "TH": [
+   "th"
+  ],
+  "TL": [
+   "tet",
+   "pt"
+  ],
+  "TG": [
+   "fr"
+  ],
+  "TO": [
+   "to",
+   "en"
+  ],
+  "TT": [
+   "en"
+  ],
+  "TN": [
+   "ar"
+  ],
+  "TR": [
+   "tr"
+  ],
+  "TM": [
+   "tk"
+  ],
+  "TV": [
+   "en"
+  ],
+  "UG": [
+   "en",
+   "sw"
+  ],
+  "UA": [
+   "uk"
+  ],
+  "AE": [
+   "ar"
+  ],
+  "GB": [
+   "en"
+  ],
+  "US": [
+   "en"
+  ],
+  "UY": [
+   "es"
+  ],
+  "UZ": [
+   "uz"
+  ],
+  "VU": [
+   "bi",
+   "en",
+   "fr"
+  ],
+  "VA": [
+   "it",
+   "la"
+  ],
+  "VE": [
+   "es"
+  ],
+  "VN": [
+   "vi"
+  ],
+  "YE": [
+   "ar"
+  ],
+  "ZM": [
+   "en"
+  ],
+  "ZW": [
+   "en",
+   "sn",
+   "nd",
+   "seh",
+   "ny",
+   "ve",
+   "tn",
+   "st",
+   "ts",
+   "xh",
+   "nr"
+  ],
+  "HK": [
+   "zh",
+   "en"
+  ],
+  "MO": [
+   "zh",
+   "pt"
+  ],
+  "PR": [
+   "es",
+   "en"
+  ],
+  "GL": [
+   "kl"
+  ],
+  "FO": [
+   "fo"
+  ],
+  "GI": [
+   "en"
+  ],
+  "BM": [
+   "en"
+  ],
+  "KY": [
+   "en"
+  ],
+  "TW": [
+   "zh"
+  ],
+  "EH": [
+   "ar",
+   "es"
+  ],
+  "XK": [
+   "sq",
+   "sr"
+  ]
+ },
+ "languages": [
+  {
+   "bcp47": "af",
+   "name_native": "Afrikaans",
+   "name_en": "Afrikaans",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "am",
+   "name_native": "አማርኛ",
+   "name_en": "Amharic",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ET"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ar",
+   "name_native": "العربية",
+   "name_en": "Arabic",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AE",
+    "BH",
+    "DJ",
+    "DZ",
+    "EG",
+    "EH",
+    "ER",
+    "IL",
+    "IQ",
+    "JO",
+    "KM",
+    "KW",
+    "LB",
+    "LY",
+    "MA",
+    "MR",
+    "OM",
+    "PS",
+    "QA",
+    "SA",
+    "SD",
+    "SO",
+    "SY",
+    "TD",
+    "TN",
+    "YE"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ay",
+   "name_native": "Aymara",
+   "name_en": "Aymara",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BO",
+    "PE"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "az",
+   "name_native": "azərbaycan",
+   "name_en": "Azerbaijani",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AZ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "be",
+   "name_native": "беларуская",
+   "name_en": "Belarusian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BY"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "bg",
+   "name_native": "български",
+   "name_en": "Bulgarian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BG"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "bi",
+   "name_native": "Bislama",
+   "name_en": "Bislama",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "VU"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "bn",
+   "name_native": "বাংলা",
+   "name_en": "Bangla",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BD"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "bs",
+   "name_native": "bosanski",
+   "name_en": "Bosnian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ca",
+   "name_native": "català",
+   "name_en": "Catalan",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AD"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "cs",
+   "name_native": "čeština",
+   "name_en": "Czech",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CZ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "da",
+   "name_native": "dansk",
+   "name_en": "Danish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "DK"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "de",
+   "name_native": "Deutsch",
+   "name_en": "German",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AT",
+    "BE",
+    "CH",
+    "DE",
+    "LI",
+    "LU"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "dv",
+   "name_native": "Divehi",
+   "name_en": "Divehi",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MV"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "dz",
+   "name_native": "རྫོང་ཁ",
+   "name_en": "Dzongkha",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BT"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "el",
+   "name_native": "Ελληνικά",
+   "name_en": "Greek",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CY",
+    "GR"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "en",
+   "name_native": "English",
+   "name_en": "English",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AG",
+    "AU",
+    "BB",
+    "BM",
+    "BS",
+    "BW",
+    "BZ",
+    "CA",
+    "CM",
+    "DM",
+    "ER",
+    "FJ",
+    "FM",
+    "GB",
+    "GD",
+    "GH",
+    "GI",
+    "GM",
+    "GY",
+    "HK",
+    "IE",
+    "IN",
+    "JM",
+    "KE",
+    "KI",
+    "KN",
+    "KY",
+    "LC",
+    "LR",
+    "LS",
+    "MH",
+    "MT",
+    "MU",
+    "MW",
+    "NA",
+    "NG",
+    "NR",
+    "NZ",
+    "PG",
+    "PH",
+    "PK",
+    "PR",
+    "PW",
+    "RW",
+    "SB",
+    "SC",
+    "SD",
+    "SG",
+    "SL",
+    "SS",
+    "SZ",
+    "TO",
+    "TT",
+    "TV",
+    "TZ",
+    "UG",
+    "US",
+    "VC",
+    "VU",
+    "WS",
+    "ZA",
+    "ZM",
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "es",
+   "name_native": "español",
+   "name_en": "Spanish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AR",
+    "BO",
+    "BZ",
+    "CL",
+    "CO",
+    "CR",
+    "CU",
+    "DO",
+    "EC",
+    "EH",
+    "ES",
+    "GQ",
+    "GT",
+    "HN",
+    "MX",
+    "NI",
+    "PA",
+    "PE",
+    "PR",
+    "PY",
+    "SV",
+    "UY",
+    "VE"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "et",
+   "name_native": "eesti",
+   "name_en": "Estonian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "EE"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "fa",
+   "name_native": "فارسی",
+   "name_en": "Persian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AF",
+    "IR"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "fi",
+   "name_native": "suomi",
+   "name_en": "Finnish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "FI"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "fil",
+   "name_native": "Filipino",
+   "name_en": "Filipino",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "PH"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "fj",
+   "name_native": "Fijian",
+   "name_en": "Fijian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "FJ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "fo",
+   "name_native": "føroyskt",
+   "name_en": "Faroese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "FO"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "fr",
+   "name_native": "français",
+   "name_en": "French",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BE",
+    "BF",
+    "BI",
+    "BJ",
+    "CA",
+    "CD",
+    "CF",
+    "CG",
+    "CH",
+    "CI",
+    "CM",
+    "DJ",
+    "FR",
+    "GA",
+    "GN",
+    "GQ",
+    "HT",
+    "KM",
+    "LU",
+    "MC",
+    "MG",
+    "ML",
+    "MU",
+    "NE",
+    "RW",
+    "SC",
+    "SN",
+    "TD",
+    "TG",
+    "VU"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ga",
+   "name_native": "Gaeilge",
+   "name_en": "Irish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "IE"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "gil",
+   "name_native": "Gilbertese",
+   "name_en": "Gilbertese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "KI"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "gn",
+   "name_native": "Guarani",
+   "name_en": "Guarani",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BO",
+    "PY"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "he",
+   "name_native": "עברית",
+   "name_en": "Hebrew",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "IL"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "hi",
+   "name_native": "हिन्दी",
+   "name_en": "Hindi",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "FJ",
+    "IN"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "hr",
+   "name_native": "hrvatski",
+   "name_en": "Croatian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BA",
+    "HR"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ht",
+   "name_native": "Haitian Creole",
+   "name_en": "Haitian Creole",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "HT"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "hu",
+   "name_native": "magyar",
+   "name_en": "Hungarian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "HU"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "hy",
+   "name_native": "հայերեն",
+   "name_en": "Armenian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AM"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "id",
+   "name_native": "Indonesia",
+   "name_en": "Indonesian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ID"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "is",
+   "name_native": "íslenska",
+   "name_en": "Icelandic",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "IS"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "it",
+   "name_native": "italiano",
+   "name_en": "Italian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CH",
+    "IT",
+    "SM",
+    "VA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ja",
+   "name_native": "日本語",
+   "name_en": "Japanese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "JP"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ka",
+   "name_native": "ქართული",
+   "name_en": "Georgian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "GE"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "kab",
+   "name_native": "Taqbaylit",
+   "name_en": "Kabyle",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "DZ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "kg",
+   "name_native": "Kongo",
+   "name_en": "Kongo",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CD"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "kk",
+   "name_native": "қазақ тілі",
+   "name_en": "Kazakh",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "KZ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "kl",
+   "name_native": "kalaallisut",
+   "name_en": "Kalaallisut",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "GL"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "km",
+   "name_native": "ខ្មែរ",
+   "name_en": "Khmer",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "KH"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ko",
+   "name_native": "한국어",
+   "name_en": "Korean",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "KP",
+    "KR"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ku",
+   "name_native": "kurdî (kurmancî)",
+   "name_en": "Kurdish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "IQ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ky",
+   "name_native": "кыргызча",
+   "name_en": "Kyrgyz",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "KG"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "la",
+   "name_native": "Latin",
+   "name_en": "Latin",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "VA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "lb",
+   "name_native": "Lëtzebuergesch",
+   "name_en": "Luxembourgish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "LU"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ln",
+   "name_native": "lingála",
+   "name_en": "Lingala",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CD",
+    "CG"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "lo",
+   "name_native": "ລາວ",
+   "name_en": "Lao",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "LA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "lt",
+   "name_native": "lietuvių",
+   "name_en": "Lithuanian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "LT"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "lu",
+   "name_native": "Tshiluba",
+   "name_en": "Luba-Katanga",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CD"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "lv",
+   "name_native": "latviešu",
+   "name_en": "Latvian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "LV"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "mg",
+   "name_native": "Malagasy",
+   "name_en": "Malagasy",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MG"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "mh",
+   "name_native": "Marshallese",
+   "name_en": "Marshallese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MH"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "mi",
+   "name_native": "Māori",
+   "name_en": "Māori",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "NZ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "mk",
+   "name_native": "македонски",
+   "name_en": "Macedonian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MK"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "mn",
+   "name_native": "монгол",
+   "name_en": "Mongolian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MN"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ms",
+   "name_native": "Melayu",
+   "name_en": "Malay",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BN",
+    "MY",
+    "SG"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "mt",
+   "name_native": "Malti",
+   "name_en": "Maltese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MT"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "my",
+   "name_native": "မြန်မာ",
+   "name_en": "Burmese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MM"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "na",
+   "name_native": "Nauru",
+   "name_en": "Nauru",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "NR"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "nb",
+   "name_native": "norsk bokmål",
+   "name_en": "Norwegian Bokmål",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "NO"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "nd",
+   "name_native": "isiNdebele",
+   "name_en": "North Ndebele",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ne",
+   "name_native": "नेपाली",
+   "name_en": "Nepali",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "NP"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "nl",
+   "name_native": "Nederlands",
+   "name_en": "Dutch",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BE",
+    "NL",
+    "SR"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "nn",
+   "name_native": "norsk nynorsk",
+   "name_en": "Norwegian Nynorsk",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "NO"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "nr",
+   "name_native": "South Ndebele",
+   "name_en": "South Ndebele",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZA",
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "nso",
+   "name_native": "Sesotho sa Leboa",
+   "name_en": "Northern Sotho",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ny",
+   "name_native": "Nyanja",
+   "name_en": "Nyanja",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MW",
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "om",
+   "name_native": "Oromoo",
+   "name_en": "Oromo",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ET"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "pl",
+   "name_native": "polski",
+   "name_en": "Polish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "PL"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ps",
+   "name_native": "پښتو",
+   "name_en": "Pashto",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AF"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "pt",
+   "name_native": "português",
+   "name_en": "Portuguese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AO",
+    "BR",
+    "CV",
+    "GQ",
+    "GW",
+    "MO",
+    "MZ",
+    "PT",
+    "ST",
+    "TL"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "qu",
+   "name_native": "Runasimi",
+   "name_en": "Quechua",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BO",
+    "PE"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "rm",
+   "name_native": "rumantsch",
+   "name_en": "Romansh",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CH"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "rn",
+   "name_native": "Ikirundi",
+   "name_en": "Rundi",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BI"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ro",
+   "name_native": "română",
+   "name_en": "Romanian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MD",
+    "RO"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ru",
+   "name_native": "русский",
+   "name_en": "Russian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BY",
+    "KG",
+    "KZ",
+    "RU",
+    "TJ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "rw",
+   "name_native": "Ikinyarwanda",
+   "name_en": "Kinyarwanda",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "RW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "seh",
+   "name_native": "sena",
+   "name_en": "Sena",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sg",
+   "name_native": "Sängö",
+   "name_en": "Sango",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CF"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "si",
+   "name_native": "සිංහල",
+   "name_en": "Sinhala",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "LK"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sk",
+   "name_native": "slovenčina",
+   "name_en": "Slovak",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "SK"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sl",
+   "name_native": "slovenščina",
+   "name_en": "Slovenian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "SI"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sm",
+   "name_native": "Samoan",
+   "name_en": "Samoan",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "WS"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sn",
+   "name_native": "chiShona",
+   "name_en": "Shona",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "so",
+   "name_native": "Soomaali",
+   "name_en": "Somali",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ET",
+    "SO"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sq",
+   "name_native": "shqip",
+   "name_en": "Albanian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "AL",
+    "XK"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sr",
+   "name_native": "српски",
+   "name_en": "Serbian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BA",
+    "ME",
+    "RS",
+    "XK"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ss",
+   "name_native": "Swati",
+   "name_en": "Swati",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "SZ",
+    "ZA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "st",
+   "name_native": "Sesotho",
+   "name_en": "Southern Sotho",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "LS",
+    "ZA",
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sv",
+   "name_native": "svenska",
+   "name_en": "Swedish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "FI",
+    "SE"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "sw",
+   "name_native": "Kiswahili",
+   "name_en": "Swahili",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CD",
+    "KE",
+    "TZ",
+    "UG"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ta",
+   "name_native": "தமிழ்",
+   "name_en": "Tamil",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "LK",
+    "SG"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "tet",
+   "name_native": "Tetum",
+   "name_en": "Tetum",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "TL"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "tg",
+   "name_native": "тоҷикӣ",
+   "name_en": "Tajik",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "TJ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "th",
+   "name_native": "ไทย",
+   "name_en": "Thai",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "TH"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ti",
+   "name_native": "ትግርኛ",
+   "name_en": "Tigrinya",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ER",
+    "ET"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "tk",
+   "name_native": "türkmen dili",
+   "name_en": "Turkmen",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "TM"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "tn",
+   "name_native": "Setswana",
+   "name_en": "Tswana",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "BW",
+    "ZA",
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "to",
+   "name_native": "lea fakatonga",
+   "name_en": "Tongan",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "TO"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "tpi",
+   "name_native": "Tok Pisin",
+   "name_en": "Tok Pisin",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "PG"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "tr",
+   "name_native": "Türkçe",
+   "name_en": "Turkish",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CY",
+    "TR"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ts",
+   "name_native": "Tsonga",
+   "name_en": "Tsonga",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZA",
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "uk",
+   "name_native": "українська",
+   "name_en": "Ukrainian",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "UA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ur",
+   "name_native": "اردو",
+   "name_en": "Urdu",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "PK"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "uz",
+   "name_native": "o‘zbek",
+   "name_en": "Uzbek",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "UZ"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "ve",
+   "name_native": "Venda",
+   "name_en": "Venda",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZA",
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "vi",
+   "name_native": "Tiếng Việt",
+   "name_en": "Vietnamese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "VN"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "wo",
+   "name_native": "Wolof",
+   "name_en": "Wolof",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "SN"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "xh",
+   "name_native": "IsiXhosa",
+   "name_en": "Xhosa",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZA",
+    "ZW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": true,
+     "from_lang": true,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "zgh",
+   "name_native": "ⵜⴰⵎⴰⵣⵉⵖⵜ",
+   "name_en": "Standard Moroccan Tamazight",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "MA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "zh",
+   "name_native": "中文",
+   "name_en": "Chinese",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "CN",
+    "HK",
+    "MO",
+    "SG",
+    "TW"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  },
+  {
+   "bcp47": "zu",
+   "name_native": "isiZulu",
+   "name_en": "Zulu",
+   "direction": "ltr",
+   "script": null,
+   "countries": [
+    "ZA"
+   ],
+   "engines": {
+    "opus_mt": {
+     "to_lang": false,
+     "from_lang": false,
+     "pivot": "en"
+    }
+   }
+  }
+ ],
+ "coverage": {
+  "total_languages": 117,
+  "opus_mt": {
+   "both_directions": [
+    "af",
+    "am",
+    "bg",
+    "bi",
+    "bn",
+    "bs",
+    "ca",
+    "cs",
+    "da",
+    "de",
+    "el",
+    "en",
+    "es",
+    "et",
+    "fi",
+    "fj",
+    "fr",
+    "ga",
+    "gil",
+    "he",
+    "hr",
+    "ht",
+    "hu",
+    "id",
+    "is",
+    "it",
+    "kg",
+    "ln",
+    "lt",
+    "lu",
+    "mg",
+    "mh",
+    "mk",
+    "ms",
+    "mt",
+    "nb",
+    "ne",
+    "nl",
+    "nso",
+    "ny",
+    "om",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "rw",
+    "sg",
+    "sk",
+    "sm",
+    "sn",
+    "so",
+    "sq",
+    "sr",
+    "ss",
+    "st",
+    "sv",
+    "ta",
+    "ti",
+    "tn",
+    "to",
+    "tpi",
+    "ts",
+    "uk",
+    "ve",
+    "xh"
+   ],
+   "one_direction": [
+    "ar",
+    "az",
+    "hi",
+    "hy",
+    "ja",
+    "ka",
+    "kab",
+    "kl",
+    "km",
+    "ko",
+    "lv",
+    "nn",
+    "si",
+    "sl",
+    "sw",
+    "tg",
+    "th",
+    "tr",
+    "wo"
+   ],
+   "uncovered": [
+    "ay",
+    "be",
+    "dv",
+    "dz",
+    "fa",
+    "fil",
+    "fo",
+    "gn",
+    "kk",
+    "ku",
+    "ky",
+    "la",
+    "lb",
+    "lo",
+    "mi",
+    "mn",
+    "my",
+    "na",
+    "nd",
+    "nr",
+    "ps",
+    "qu",
+    "rm",
+    "rn",
+    "seh",
+    "tet",
+    "tk",
+    "ur",
+    "uz",
+    "vi",
+    "zgh",
+    "zh",
+    "zu"
+   ]
+  }
+ },
+ "sources": [
+  "Unicode CLDR JSON: native names, likely subtags, script direction",
+  "Helsinki-NLP/OPUS-MT-train model directory: direct pair availability",
+  "Official language table: curated from national constitutions and official lists (needs review)"
+ ]
+}

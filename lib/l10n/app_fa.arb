@@ -1,0 +1,71 @@
+{
+  "@@locale": "fa",
+  "appTitle": "گیت ون، شبکه خدمات دیجیتال",
+  "slogan": "گیت ون، شبکه خدمات دیجیتال",
+  "logIn": "ورود",
+  "signUp": "ثبت‌نام",
+  "language": "زبان",
+  "languageSystem": "زبان سیستم‌عامل",
+  "languageEnglish": "English",
+  "languagePersian": "فارسی",
+  "translationTitle": "ترجمه",
+  "translationTarget": "ترجمه از انگلیسی به:",
+  "translationInputLabel": "متن برای ترجمه",
+  "translationInputHint": "یک جمله بنویسید...",
+  "translateButton": "ترجمه کن",
+  "translating": "در حال ترجمه...",
+  "cancel": "لغو",
+  "resultLabel": "ترجمه",
+  "modelSectionTitle": "مدل ترجمه",
+  "modelNotDownloaded": "مدل دانلود نشده است.",
+  "modelDownloaded": "مدل آماده است.",
+  "modelCorrupted": "فایل‌های مدل کامل نیستند. مدل را حذف و دوباره دانلود کنید.",
+  "download": "دانلود",
+  "downloadingProgress": "دانلود {percent}٪",
+  "@downloadingProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadPaused": "دانلود متوقف شد. بعداً می‌توانید ادامه دهید.",
+  "deleteModel": "حذف مدل",
+  "retry": "تلاش دوباره",
+  "errNoInternet": "اتصال اینترنت نیست. اتصال را بررسی کنید و دوباره تلاش کنید.",
+  "errNoSpace": "فضای خالی دیسک کافی نیست. لازم: {needed} مگابایت، موجود: {available} مگابایت.",
+  "@errNoSpace": {
+    "placeholders": {
+      "needed": {
+        "type": "int"
+      },
+      "available": {
+        "type": "int"
+      }
+    }
+  },
+  "errChecksum": "فایل دانلودشده خراب است (هش مطابقت ندارد). دوباره تلاش کنید.",
+  "errModelMissing": "مدل ترجمه هنوز دانلود نشده است.",
+  "errUnsupportedLanguage": "این زبان با مدل موجود پشتیبانی نمی‌شود.",
+  "errEngineUnavailable": "موتور ترجمه در این دستگاه در دسترس نیست.",
+  "errRamLow": "حافظهٔ آزاد برای اجرای ترجمه کافی نیست.",
+  "errCancelled": "ترجمه لغو شد.",
+  "errTranslateFailed": "ترجمه ناموفق بود: {message}",
+  "@errTranslateFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "errDownloadFailed": "دانلود ناموفق بود: {message}",
+  "@errDownloadFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "unsupportedLanguageNote": "این زبان هنوز موتور آفلاین ندارد. متن انگلیسی نمایش داده می‌شود.",
+  "aboutTranslation": "ترجمه روی خود دستگاه انجام می‌شود. هیچ متنی از دستگاه خارج نمی‌شود."
+}
