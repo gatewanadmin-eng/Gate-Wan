@@ -1,0 +1,75 @@
+name: Gate Wan CI
+
+on:
+  push:
+    branches: [main, "freebuff/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rust:
+    name: Rust tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
+
+      - name: Download MADLAD-400 model (for real translation test)
+        id: madlad
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/models/madlad
+          cd /tmp/models/madlad
+          BASE="https://huggingface.co/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8"
+          wget -nc -O encoder.onnx "$BASE/encoder_model.onnx"
+          wget -nc -O decoder.onnx "$BASE/decoder_model.onnx"
+          wget -nc -O decoder_with_past.onnx "$BASE/decoder_with_past_model.onnx"
+          wget -nc -O tokenizer.json "$BASE/tokenizer.json"
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      - name: Run cargo tests
+        working-directory: rust
+        env:
+          GATEWAN_MODEL_TEST_DIR: ${{ steps.madlad.outputs.present == 'true' && '/tmp/models' || '' }}
+        run: cargo test
+
+  android:
+    name: Android build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.4"
+          channel: stable
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Run widget tests
+        run: flutter test
+
+      - name: Build APK (debug)
+        run: flutter build apk --debug
