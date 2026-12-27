@@ -327,28 +327,22 @@ impl TranslationEngine {
     }
 
     fn translate_madlad(&mut self, text: &str, tgt: &str) -> Result<String, String> {
-        let tgt_id = self
+        let _tgt_id = self
             .tokenizer
             .token_to_id(&format!("<2{tgt}>"))
             .ok_or_else(|| format!("Language is not supported by the model: {tgt}"))? as i64;
-        // Prefix the target-language token (direct vocab lookup, not via encode, so it
-        // stays a single token), then encode the source with a leading space so the
-        // SentencePiece boundary marker is preserved.
+        // Match Hugging Face / Nola tokenization exactly: tokenize the whole
+        // prompt "<2{tgt}> {text}" with special tokens. The tokenizer's
+        // Metaspace normalizer prepends the SentencePiece boundary marker (▁,
+        // id 805) to the whole prompt and the post-processor appends EOS (id 2).
+        // Manually prepending 805 (as before) doubled it, because encode of the
+        // source already starts with 805.
+        let prompt = format!("<2{}> {}", tgt, text);
         let encoding = self
             .tokenizer
-            .encode(format!(" {}", text), false)
+            .encode(prompt.as_str(), true)
             .map_err(|e| format!("Tokenization failed: {e}"))?;
-        // MADLAD encoder input: leading SentencePiece boundary marker (▁, id 805),
-        // then the target-language token (direct vocab lookup), then the source text,
-        // then EOS. The marker mirrors Hugging Face / Nola tokenization, which
-        // prepends ▁ to the whole prompt; omitting it shifts the model off-distribution.
-        let mut input_ids: Vec<i64> = Vec::new();
-        if let Some(marker) = self.tokenizer.token_to_id("\u{2581}") {
-            input_ids.push(marker as i64);
-        }
-        input_ids.push(tgt_id);
-        input_ids.extend(encoding.get_ids().iter().map(|&v| v as i64));
-        input_ids.push(EOS_ID);
+        let mut input_ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
         println!("MADLAD_IN: {:?}", input_ids);
         if input_ids.len() > MAX_INPUT_TOKENS {
             input_ids.truncate(MAX_INPUT_TOKENS - 1);
