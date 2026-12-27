@@ -28,9 +28,11 @@ pub struct TranslationEngine {
     tokenizer: Tokenizer,
     encoder: Session,
     decoder: Session,
+    decoder_with_past: Option<Session>,
     threads: usize,
 }
 
+#[derive(Clone)]
 struct TensorData {
     name: String,
     shape: Vec<usize>,
@@ -61,8 +63,10 @@ impl TranslationEngine {
         let layers = match kind {
             "small100" => 3usize,
             "m2m100" => 12usize,
+            "madlad400" => 32usize,
             _ => return Err(format!("Unknown translation model kind: {kind}")),
         };
+        let needs_decoder_with_past = kind == "madlad400";
         let threads = threads.clamp(1, 8);
         let env = ort_env()?;
         let load_session = |name: &str| -> Result<Session, String> {
@@ -79,6 +83,11 @@ impl TranslationEngine {
         };
         let encoder = load_session("encoder.onnx")?;
         let decoder = load_session("decoder.onnx")?;
+        let decoder_with_past = if needs_decoder_with_past {
+            Some(load_session("decoder_with_past.onnx")?)
+        } else {
+            None
+        };
         let tokenizer_path = format!("{model_dir}/tokenizer.json");
         let tokenizer = Tokenizer::from_file(&tokenizer_path)
             .map_err(|e| format!("Cannot load tokenizer {tokenizer_path}: {e}"))?;
@@ -88,6 +97,7 @@ impl TranslationEngine {
             tokenizer,
             encoder,
             decoder,
+            decoder_with_past,
             threads,
         })
     }
@@ -101,12 +111,19 @@ impl TranslationEngine {
     }
 
     pub fn supports_language(&self, lang: &str) -> bool {
-        lang_id(&self.tokenizer, lang).is_ok()
+        if self.kind == "madlad400" {
+            self.tokenizer.token_to_id(&format!("<2{lang}>")).is_some()
+        } else {
+            lang_id(&self.tokenizer, lang).is_ok()
+        }
     }
 
     pub fn translate(&mut self, text: &str, src: &str, tgt: &str) -> Result<String, String> {
         if text.trim().is_empty() {
             return Ok(String::new());
+        }
+        if self.kind == "madlad400" {
+            return self.translate_madlad(text, tgt);
         }
         let src_id = lang_id(&self.tokenizer, src)?;
         let tgt_id = lang_id(&self.tokenizer, tgt)?;
@@ -114,7 +131,7 @@ impl TranslationEngine {
             .tokenizer
             .encode(text, false)
             .map_err(|e| format!("Tokenization failed: {e}"))?;
-        let mut ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
+        let ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
         if self.kind == "small100" {
             ids.insert(0, tgt_id);
             ids.push(EOS_ID);
@@ -306,6 +323,179 @@ impl TranslationEngine {
             .map(|s| s.trim().to_owned())
             .map_err(|e| format!("Detokenization failed: {e}"))
     }
+
+    fn translate_madlad(&mut self, text: &str, tgt: &str) -> Result<String, String> {
+        let tgt_id = self
+            .tokenizer
+            .token_to_id(&format!("<2{tgt}>"))
+            .ok_or_else(|| format!("Language is not supported by the model: {tgt}"))? as i64;
+        let encoding = self
+            .tokenizer
+            .encode(text, false)
+            .map_err(|e| format!("Tokenization failed: {e}"))?;
+        let mut ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
+        let mut input_ids = vec![tgt_id];
+        input_ids.extend(ids);
+        input_ids.push(EOS_ID);
+        if input_ids.len() > MAX_INPUT_TOKENS {
+            input_ids.truncate(MAX_INPUT_TOKENS - 1);
+            input_ids.push(EOS_ID);
+        }
+        let seq_len = input_ids.len() as i64;
+        let mask = vec![1i64; input_ids.len()];
+
+        let (hidden_shape, hidden_data) = {
+            let inputs: Vec<(String, SessionInputValue)> = vec![
+                (
+                    "input_ids".to_owned(),
+                    Tensor::from_array((vec![1i64, seq_len], input_ids.clone()))
+                        .map_err(|e| format!("encoder input failed: {e}"))?
+                        .into(),
+                ),
+                (
+                    "attention_mask".to_owned(),
+                    Tensor::from_array((vec![1i64, seq_len], mask.clone()))
+                        .map_err(|e| format!("encoder mask failed: {e}"))?
+                        .into(),
+                ),
+            ];
+            let outputs = self
+                .encoder
+                .run(inputs)
+                .map_err(|e| format!("Encoder inference failed: {e}"))?;
+            let (shape, data) = outputs["last_hidden_state"]
+                .try_extract_tensor::<f32>()
+                .map_err(|e| format!("Encoder output failed: {e}"))?;
+            (
+                shape.iter().map(|&v| v as usize).collect::<Vec<_>>(),
+                data.to_vec(),
+            )
+        };
+
+        let mut out_ids: Vec<u32> = Vec::new();
+        let mut cur = 0i64; // pad/start
+        let mut past: Vec<TensorData> = Vec::new();
+        let mut first = true;
+        for _step in 0..MAX_OUTPUT_TOKENS {
+            let mut inputs: Vec<(String, SessionInputValue)> = Vec::new();
+            if first {
+                inputs.push((
+                    "encoder_attention_mask".to_owned(),
+                    Tensor::from_array((vec![1i64, seq_len], mask.clone()))
+                        .map_err(|e| format!("decoder mask failed: {e}"))?
+                        .into(),
+                ));
+                inputs.push((
+                    "input_ids".to_owned(),
+                    Tensor::from_array((vec![1i64, 1], vec![cur]))
+                        .map_err(|e| format!("decoder input failed: {e}"))?
+                        .into(),
+                ));
+                inputs.push((
+                    "encoder_hidden_states".to_owned(),
+                    Tensor::from_array((hidden_shape.clone(), hidden_data.clone()))
+                        .map_err(|e| format!("encoder states failed: {e}"))?
+                        .into(),
+                ));
+            } else {
+                inputs.push((
+                    "encoder_attention_mask".to_owned(),
+                    Tensor::from_array((vec![1i64, seq_len], mask.clone()))
+                        .map_err(|e| format!("decoder mask failed: {e}"))?
+                        .into(),
+                ));
+                inputs.push((
+                    "input_ids".to_owned(),
+                    Tensor::from_array((vec![1i64, 1], vec![cur]))
+                        .map_err(|e| format!("decoder input failed: {e}"))?
+                        .into(),
+                ));
+                for item in &past {
+                    inputs.push((
+                        item.name.clone(),
+                        Tensor::<f32>::from_array((item.shape.clone(), item.data.clone()))
+                            .map_err(|e| format!("cache input failed: {e}"))?
+                            .into(),
+                    ));
+                }
+            }
+
+            let session = if first {
+                &mut self.decoder
+            } else {
+                self.decoder_with_past.as_mut().ok_or("missing decoder_with_past")?
+            };
+            let outputs = session.run(inputs).map_err(|e| format!("Decoder inference failed: {e}"))?;
+            let (logit_shape, logits) = outputs["logits"]
+                .try_extract_tensor::<f32>()
+                .map_err(|e| format!("Decoder logits failed: {e}"))?;
+            let vocab = *logit_shape.last().ok_or("no vocab")? as usize;
+            let out_len = *logit_shape.get(logit_shape.len().saturating_sub(2)).ok_or("no seq")? as usize;
+            let start = (out_len.saturating_sub(1)) * vocab;
+            let row = logits.get(start..start + vocab).ok_or("incomplete logits")?;
+            let mut best = 0usize;
+            let mut best_value = f32::NEG_INFINITY;
+            for (i, &value) in row.iter().enumerate() {
+                if i == 0 { // skip pad? allow eos
+                }
+                if value > best_value {
+                    best_value = value;
+                    best = i;
+                }
+            }
+            let next = best as i64;
+
+            // update past from present.*
+            let mut new_past = Vec::new();
+            // Determine number of layers: 32. Iterate until present not found.
+            let mut i = 0usize;
+            while outputs.contains_key(&format!("present.{i}.decoder.key")) {
+                for part in ["decoder", "encoder"] {
+                    // encoder present only on first step? decoder_with_past may not output encoder? Let's check.
+                    for kv in ["key", "value"] {
+                        let name = format!("present.{i}.{part}.{kv}");
+                        if let Some(out) = outputs.get(name.as_str()) {
+                            let (shape, data) = out.try_extract_tensor::<f32>().map_err(|e| format!("cache output failed: {e}"))?;
+                            new_past.push(TensorData {
+                                name: format!("past_key_values.{i}.{part}.{kv}"),
+                                shape: shape.iter().map(|&v| v as usize).collect(),
+                                data: data.to_vec(),
+                            });
+                        }
+                    }
+                }
+                i += 1;
+            }
+            // If decoder_with_past doesn't output encoder present, reuse previous past encoder entries.
+            if new_past.iter().filter(|t| t.name.contains(".encoder.")).count() == 0 {
+                for item in &past {
+                    if item.name.contains(".encoder.") {
+                        new_past.push(item.clone());
+                    }
+                }
+            }
+            past = new_past;
+            first = false;
+
+            if next == EOS_ID {
+                break;
+            }
+            if next <= 2 {
+                cur = next;
+                continue;
+            }
+            out_ids.push(next as u32);
+            if is_degenerate(&out_ids) {
+                break;
+            }
+            cur = next;
+        }
+
+        self.tokenizer
+            .decode(&out_ids, true)
+            .map(|s| s.trim().to_owned())
+            .map_err(|e| format!("Detokenization failed: {e}"))
+    }
 }
 
 /// Stops greedy decoding when it falls into a short repetition loop.
@@ -393,6 +583,15 @@ mod tests {
             .err()
             .expect("unknown kind must fail");
         assert!(err.contains("Unknown translation model kind"));
+    }
+
+    #[test]
+    fn madlad_real_translation_when_available() {
+        let Ok(root) = std::env::var("GATEWAN_MODEL_TEST_DIR") else { return; };
+        let mut engine = TranslationEngine::load(&format!("{}/madlad", root), "madlad400", 2).unwrap();
+        let out = engine.translate("Where is the pharmacy?", "en", "fa").unwrap();
+        println!("MADLAD_OUT: {}", out);
+        assert!(!out.is_empty());
     }
 
     #[test]
