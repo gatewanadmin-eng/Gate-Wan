@@ -131,7 +131,7 @@ impl TranslationEngine {
             .tokenizer
             .encode(text, false)
             .map_err(|e| format!("Tokenization failed: {e}"))?;
-        let ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
+        let mut ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
         if self.kind == "small100" {
             ids.insert(0, tgt_id);
             ids.push(EOS_ID);
