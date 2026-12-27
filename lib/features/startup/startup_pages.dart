@@ -2,6 +2,7 @@ import 'package:gatewan/app/app_controller.dart';
 import 'package:gatewan/core/i18n/app_text.dart';
 import 'package:gatewan/core/i18n/generated/app_localizations.dart';
 import 'package:gatewan/features/auth/login_page.dart';
+import 'package:gatewan/features/registration/registration_form_page.dart';
 import 'package:gatewan/features/home/home_page.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,7 @@ class StartupRoot extends StatelessWidget {
           return const CheckingConnectionPage();
         }
         if (!controller.auth.isRegistered) {
-          return RegistrationEntryPage(controller: controller);
+          return RegistrationFormPage(controller: controller);
         }
         if (!controller.auth.signedIn) {
           return LoginPage(controller: controller);
