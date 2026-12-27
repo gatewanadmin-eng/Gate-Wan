@@ -124,7 +124,7 @@ class LocalFormatting {
       final (jy, jm, jd) = toJalali(date);
       return digits('$jd ${_monthNamesFa[jm - 1]} $jy', language);
     }
-    final two = (int v) => v.toString().padLeft(2, '0');
+    String two(int v) => v.toString().padLeft(2, '0');
     return digits('${date.year}/${two(date.month)}/${two(date.day)}', language);
   }
 

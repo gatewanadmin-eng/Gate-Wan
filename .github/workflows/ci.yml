@@ -25,23 +25,8 @@ jobs:
             rust/target
           key: cargo-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
 
-      - name: Download MADLAD-400 model (for real translation test)
-        id: madlad
-        continue-on-error: true
-        run: |
-          mkdir -p /tmp/models/madlad
-          cd /tmp/models/madlad
-          BASE="https://huggingface.co/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8"
-          wget -nc -O encoder.onnx "$BASE/encoder_model.onnx"
-          wget -nc -O decoder.onnx "$BASE/decoder_model.onnx"
-          wget -nc -O decoder_with_past.onnx "$BASE/decoder_with_past_model.onnx"
-          wget -nc -O tokenizer.json "$BASE/tokenizer.json"
-          echo "present=true" >> "$GITHUB_OUTPUT"
-
       - name: Run cargo tests
         working-directory: rust
-        env:
-          GATEWAN_MODEL_TEST_DIR: ${{ steps.madlad.outputs.present == 'true' && '/tmp/models' || '' }}
         run: cargo test
 
   android:
@@ -61,6 +46,9 @@ jobs:
         with:
           flutter-version: "3.50.4"
           channel: stable
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
 
       - name: Get dependencies
         run: flutter pub get

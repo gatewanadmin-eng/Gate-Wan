@@ -1,3 +1,4 @@
+// ignore_for_file: prefer_initializing_formals
 import 'package:flutter/foundation.dart';
 import 'package:gatewan/core/data/app_database.dart';
 import 'package:gatewan/core/device/hardware.dart';

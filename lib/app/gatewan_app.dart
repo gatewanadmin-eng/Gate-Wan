@@ -59,7 +59,7 @@ class GateWanApp extends StatelessWidget {
                     : TextDirection.ltr,
                 child: Stack(
                   children: [
-                    if (child != null) child,
+                    ?child,
                     if (offline)
                       Positioned.fill(
                         child: Material(

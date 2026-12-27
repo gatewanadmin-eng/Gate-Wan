@@ -333,7 +333,7 @@ impl TranslationEngine {
             .tokenizer
             .encode(text, false)
             .map_err(|e| format!("Tokenization failed: {e}"))?;
-        let mut ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
+        let ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
         let mut input_ids = vec![tgt_id];
         input_ids.extend(ids);
         input_ids.push(EOS_ID);

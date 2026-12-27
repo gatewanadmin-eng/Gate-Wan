@@ -1,3 +1,4 @@
+// ignore_for_file: prefer_initializing_formals
 import 'package:flutter/widgets.dart';
 import 'package:gatewan/core/format/local_formatting.dart';
 import 'package:gatewan/core/models/translation_data.dart';
