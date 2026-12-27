@@ -284,10 +284,10 @@ class ModelManager {
     }
     if (manifest.phase2MadladAvailable) {
       options.add(
-        const ModelUpgradeOption(
+        ModelUpgradeOption(
           kind: 'fullModel',
           modelId: 'madlad400',
-          sizeBytes: 0,
+          sizeBytes: manifest.models['madlad400']?.totalBytes ?? 0,
           available: true,
         ),
       );
