@@ -349,6 +349,7 @@ impl TranslationEngine {
         input_ids.push(tgt_id);
         input_ids.extend(encoding.get_ids().iter().map(|&v| v as i64));
         input_ids.push(EOS_ID);
+        println!("MADLAD_IN: {:?}", input_ids);
         if input_ids.len() > MAX_INPUT_TOKENS {
             input_ids.truncate(MAX_INPUT_TOKENS - 1);
             input_ids.push(EOS_ID);
