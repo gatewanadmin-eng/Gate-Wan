@@ -7,6 +7,8 @@ abstract interface class SecretStore {
   Future<void> write(String key, String value);
 
   Future<void> delete(String key);
+
+  Future<void> deleteAll();
 }
 
 /// Uses Android Keystore, Apple Keychain and the platform secure stores.
@@ -24,4 +26,7 @@ class FlutterSecureSecretStore implements SecretStore {
 
   @override
   Future<void> delete(String key) => storage.delete(key: key);
+
+  @override
+  Future<void> deleteAll() => storage.deleteAll();
 }

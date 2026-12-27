@@ -1,14 +1,196 @@
 {
   "@@locale": "en",
   "appTitle": "Gate Wan",
-  "foundationReady": "Project foundation is ready.",
+  "appSubtitle": "Digital services network",
   "foundationError": "The app could not prepare local storage.",
-  "coreVersionLabel": "Core version: {version}",
-  "@coreVersionLabel": {
+  "loading": "Preparing…",
+  "offlineTitle": "No internet connection",
+  "offlineMessage": "Turn on your internet connection to continue.",
+  "connectButton": "Connect",
+  "connectOpening": "Opening internet settings…",
+  "manualConnectHelp": "Unfortunately, the app cannot connect to the internet automatically. Please turn on your internet manually and click the load button again.",
+  "checkingConnection": "Checking connection…",
+  "languageAndTranslation": "Language and translation",
+  "languageTitle": "App language",
+  "languageCurrent": "Current language: {language}",
+  "@languageCurrent": {
     "placeholders": {
-      "version": {
+      "language": {
         "type": "String"
       }
     }
-  }
+  },
+  "chooseLanguage": "Choose language",
+  "languageSearchHint": "Search language",
+  "languageNeedsModel": "To show the app in this language, a translation model is needed. First choose a country and download the model.",
+  "languageUnsupportedByModel": "This language is not supported by the installed model. Text is shown in English.",
+  "countryAndModel": "Country and translation model",
+  "chooseCountry": "Choose country",
+  "countrySearchHint": "Search country",
+  "officialLanguages": "Official languages: {languages}",
+  "@officialLanguages": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "recommendedModel": "Suggested model: {model} — {size} MB",
+  "@recommendedModel": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "countryNotSelected": "No country selected.",
+  "downloadModel": "Download model",
+  "modelInstalled": "The model is installed and tested.",
+  "downloadTitle": "Download translation model",
+  "downloadWarningTitle": "Internet usage warning",
+  "downloadWarningBody": "Downloading “{model}” needs {size} MB of internet data. Make sure you are connected and agree to this usage.",
+  "@downloadWarningBody": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "diskSpaceLow": "Not enough free space. At least {needed} MB of free space is needed.",
+  "@diskSpaceLow": {
+    "placeholders": {
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
+  "startDownload": "Start download",
+  "cancelButton": "Cancel",
+  "pauseButton": "Pause",
+  "resumeButton": "Resume download",
+  "downloadingFile": "File {index} of {count}: {name}",
+  "@downloadingFile": {
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadedOfTotal": "{done} of {total} MB",
+  "@downloadedOfTotal": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "percentLabel": "{percent}%",
+  "@percentLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "speedLabel": "Speed: {speed} MB/s",
+  "@speedLabel": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "etaLabel": "Estimated time left: {eta}",
+  "@etaLabel": {
+    "placeholders": {
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "etaSeconds": "{seconds} s",
+  "@etaSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "etaMinutes": "{minutes} min",
+  "@etaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyingFiles": "Checking size and SHA-256…",
+  "verifyingModel": "Loading the model and testing translation…",
+  "downloadFailed": "Download failed: {error}",
+  "@downloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hashMismatch": "The downloaded file does not match SHA-256; it is deleted and downloaded again.",
+  "downloadComplete": "Download complete.",
+  "downloadCancelled": "Download cancelled.",
+  "testResultsTitle": "Language test results",
+  "languageSupported": "Supported",
+  "languageNotSupported": "Not supported",
+  "fullCoverage": "Full coverage",
+  "partialCoverage": "Coverage is not complete. Unsupported languages: {languages}",
+  "@partialCoverage": {
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "unsupportedFallbackNotice": "Translation is not possible for unsupported languages; English text is shown.",
+  "modelTestFailed": "Loading or testing the model failed: {error}",
+  "@modelTestFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retryButton": "Try again",
+  "downloadModelFile": "Download model file",
+  "firstRunTitle": "Registration",
+  "firstRunBody": "The registration form is built in the next step.",
+  "loginButton": "Login",
+  "loginHint": "Tap “Login” to enter.",
+  "loginDeviceLockReason": "Confirm your device lock to enter Gate Wan.",
+  "loginCancelled": "Login was cancelled.",
+  "loginFailed": "Login failed. Try again.",
+  "credentialsMissing": "Login information was not found on this device. Register again.",
+  "dataDeletionNotice": "Clearing app data or uninstalling the app deletes all information.",
+  "homeTitle": "Home",
+  "welcome": "Welcome",
+  "profile": "Profile",
+  "userPanel": "User panel",
+  "accountActive": "Your account is active on this device.",
+  "logout": "Log out",
+  "closeButton": "Close",
+  "backButton": "Back",
+  "licenseLegalNotePrefix": "English:"
 }

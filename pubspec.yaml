@@ -27,6 +27,10 @@ dependencies:
   sqlite3: ^3.9.4
   path: ^1.9.1
   path_provider: ^2.1.5
+  local_auth: ^3.0.4
+  crypto: ^3.0.8
+  disk_space_plus: ^0.2.8
+  ffi: ^2.1.4
 
 dev_dependencies:
   flutter_test:
@@ -43,3 +47,15 @@ flutter:
   generate: true
   assets:
     - assets/brand/gatewan_logo.jpg
+    - assets/data/languages.json
+    - assets/data/countries_languages.json
+    - assets/models/model_manifest.json
+    - assets/fonts/Vazirmatn-Regular.ttf
+    - assets/fonts/NotoSans-Regular.ttf
+  fonts:
+    - family: Vazirmatn
+      fonts:
+        - asset: assets/fonts/Vazirmatn-Regular.ttf
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans-Regular.ttf

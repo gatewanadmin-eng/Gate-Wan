@@ -4,7 +4,7 @@ import 'package:sqlite3/sqlite3.dart';
 class AppDatabase {
   AppDatabase._(this._database, this._path, this.cipherVersion);
 
-  static const int currentSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
   static final RegExp _hexKeyPattern = RegExp(r'^[0-9a-f]{64}$');
 
   static const Map<int, List<String>> _migrations = {
@@ -13,6 +13,27 @@ class AppDatabase {
       CREATE TABLE app_meta (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
+      )
+      ''',
+    ],
+    2: [
+      '''
+      CREATE TABLE translation_cache (
+        source_lang TEXT NOT NULL,
+        target_lang TEXT NOT NULL,
+        source_text TEXT NOT NULL,
+        translated_text TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        PRIMARY KEY (source_lang, target_lang, source_text)
+      )
+      ''',
+      '''
+      CREATE TABLE model_installs (
+        model_id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL,
+        country_code TEXT,
+        installed_at TEXT NOT NULL,
+        result_json TEXT NOT NULL
       )
       ''',
     ],
@@ -119,6 +140,97 @@ class AppDatabase {
       return null;
     }
     return rows.first['value'] as String;
+  }
+
+  void deleteMeta(String key) {
+    _database.execute('DELETE FROM app_meta WHERE key = ?', [key]);
+  }
+
+  String? readCachedTranslation(
+    String sourceLang,
+    String targetLang,
+    String sourceText,
+  ) {
+    final rows = _database.select(
+      '''
+      SELECT translated_text FROM translation_cache
+      WHERE source_lang = ? AND target_lang = ? AND source_text = ?
+      ''',
+      [sourceLang, targetLang, sourceText],
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return rows.first['translated_text'] as String;
+  }
+
+  void writeCachedTranslation({
+    required String sourceLang,
+    required String targetLang,
+    required String sourceText,
+    required String translatedText,
+  }) {
+    _database.execute(
+      '''
+      INSERT INTO translation_cache
+        (source_lang, target_lang, source_text, translated_text, created_at)
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(source_lang, target_lang, source_text)
+      DO UPDATE SET translated_text = excluded.translated_text,
+                    created_at = excluded.created_at
+      ''',
+      [
+        sourceLang,
+        targetLang,
+        sourceText,
+        translatedText,
+        DateTime.now().toUtc().toIso8601String(),
+      ],
+    );
+  }
+
+  void saveModelInstall({
+    required String modelId,
+    required String kind,
+    required String? countryCode,
+    required String resultJson,
+  }) {
+    _database.execute(
+      '''
+      INSERT INTO model_installs
+        (model_id, kind, country_code, installed_at, result_json)
+      VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(model_id) DO UPDATE SET
+        kind = excluded.kind,
+        country_code = excluded.country_code,
+        installed_at = excluded.installed_at,
+        result_json = excluded.result_json
+      ''',
+      [
+        modelId,
+        kind,
+        countryCode,
+        DateTime.now().toUtc().toIso8601String(),
+        resultJson,
+      ],
+    );
+  }
+
+  String? readModelInstall(String modelId) {
+    final rows = _database.select(
+      'SELECT result_json FROM model_installs WHERE model_id = ?',
+      [modelId],
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return rows.first['result_json'] as String;
+  }
+
+  void deleteModelInstall(String modelId) {
+    _database.execute('DELETE FROM model_installs WHERE model_id = ?', [
+      modelId,
+    ]);
   }
 
   void close() {

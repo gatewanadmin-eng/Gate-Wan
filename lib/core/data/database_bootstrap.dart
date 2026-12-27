@@ -10,23 +10,29 @@ import 'package:path_provider/path_provider.dart';
 class DatabaseBootstrap {
   static const String databaseFileName = 'gatewan.db';
 
+  /// On iOS the Keychain survives an uninstall, while the app database does
+  /// not. When the database is missing on iOS, old secure-store entries are
+  /// from a previous install and are removed before a new key is created.
   static Future<AppDatabase> open({
     SecretStore? secretStore,
     Future<Directory> Function()? supportDirectoryProvider,
+    bool? isIOS,
   }) async {
     final directoryProvider =
         supportDirectoryProvider ?? getApplicationSupportDirectory;
     final directory = await directoryProvider();
     await directory.create(recursive: true);
 
-    final keyManager = DatabaseKeyManager(
-      store: secretStore ?? const FlutterSecureSecretStore(),
-    );
+    final store = secretStore ?? const FlutterSecureSecretStore();
+    final databasePath = p.join(directory.path, databaseFileName);
+    final ios = isIOS ?? Platform.isIOS;
+    if (ios && !File(databasePath).existsSync()) {
+      await store.deleteAll();
+    }
+
+    final keyManager = DatabaseKeyManager(store: store);
     final hexKey = await keyManager.loadOrCreateHexKey();
 
-    return AppDatabase.open(
-      path: p.join(directory.path, databaseFileName),
-      hexKey: hexKey,
-    );
+    return AppDatabase.open(path: databasePath, hexKey: hexKey);
   }
 }
