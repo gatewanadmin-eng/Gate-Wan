@@ -1,0 +1,7 @@
+{
+  "@@locale": "fa",
+  "appTitle": "Gate Wan",
+  "foundationReady": "پایه پروژه آماده است.",
+  "foundationError": "برنامه نتوانست حافظه محلی را آماده کند.",
+  "coreVersionLabel": "نسخه هسته: {version}"
+}

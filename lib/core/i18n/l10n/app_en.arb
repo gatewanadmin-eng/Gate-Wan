@@ -1,0 +1,14 @@
+{
+  "@@locale": "en",
+  "appTitle": "Gate Wan",
+  "foundationReady": "Project foundation is ready.",
+  "foundationError": "The app could not prepare local storage.",
+  "coreVersionLabel": "Core version: {version}",
+  "@coreVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
+}

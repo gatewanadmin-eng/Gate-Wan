@@ -1,0 +1,45 @@
+name: gatewan
+description: "Gate Wan - digital services network"
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+
+  # Dart <-> Rust bridge.
+  flutter_rust_bridge: 2.13.0
+  gatewan_core:
+    path: rust_builder
+
+  # Secure key storage (Android Keystore / Apple Keychain / platform stores).
+  flutter_secure_storage: ^11.2.0
+
+  # SQLite with SQLCipher encryption (native binaries selected by hook below).
+  sqlite3: ^3.9.4
+  path: ^1.9.1
+  path_provider: ^2.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher4
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/brand/gatewan_logo.jpg
