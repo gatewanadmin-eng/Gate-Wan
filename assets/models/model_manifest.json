@@ -386,7 +386,7 @@
       "kind": "madlad400",
       "recommendedTier": "high",
       "description": "Large multilingual model (400+ languages)",
-      "totalBytes": 4956852630,
+      "totalBytes": 3222527594,
       "files": [
         {
           "name": "madlad-encoder-int8.onnx",
@@ -409,17 +409,6 @@
             "https://hf-mirror.com/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/decoder_model.onnx"
           ],
           "installedAs": "decoder.onnx"
-        },
-        {
-          "name": "madlad-decoder-with-past-int8.onnx",
-          "role": "decoder_with_past",
-          "size": 1734325036,
-          "sha256": "dace064c0e31e2222d7d5919d349c77f55ec5fa73ac0ee7318f9ed5bc53c50fa",
-          "url": "https://huggingface.co/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/decoder_with_past_model.onnx",
-          "mirrors": [
-            "https://hf-mirror.com/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/decoder_with_past_model.onnx"
-          ],
-          "installedAs": "decoder_with_past.onnx"
         },
         {
           "name": "madlad-tokenizer.json",
