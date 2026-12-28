@@ -144,11 +144,12 @@ class CargoKitPlugin implements Plugin<Project> {
                 platforms = plugin.getTargetPlatforms().collect()
             }
 
-            // Same thing addFlutterDependencies does in flutter.gradle
-            if (buildType == "debug") {
-                platforms.add("android-x86")
-                platforms.add("android-x64")
-            }
+            // ONNX Runtime prebuilt binaries used by gatewan_core exist only
+            // for arm64 and x64 on Android (no armv7 or x86 builds), so build
+            // Rust only for those ABIs.
+            platforms = platforms.findAll {
+                it == "android-arm64" || it == "android-x64"
+            }.unique()
 
             // The task name depends on plugin properties, which are not available
             // at this point
