@@ -198,6 +198,7 @@ class ModelFileSpec {
     required this.sha256,
     required this.url,
     required this.installedAs,
+    this.mirrors = const [],
   });
 
   factory ModelFileSpec.fromJson(Map<String, dynamic> json) => ModelFileSpec(
@@ -207,6 +208,9 @@ class ModelFileSpec {
     sha256: json['sha256'] as String,
     url: json['url'] as String,
     installedAs: json['installedAs'] as String,
+    mirrors: (json['mirrors'] as List<dynamic>? ?? const [])
+        .whereType<String>()
+        .toList(),
   );
 
   final String name;
@@ -215,6 +219,9 @@ class ModelFileSpec {
   final String sha256;
   final String url;
   final String installedAs;
+
+  /// Fallback URLs tried in order when [url] fails with a network error.
+  final List<String> mirrors;
 }
 
 class ModelSpec {

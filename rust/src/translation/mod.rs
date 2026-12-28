@@ -28,7 +28,6 @@ pub struct TranslationEngine {
     tokenizer: Tokenizer,
     encoder: Session,
     decoder: Session,
-    decoder_with_past: Option<Session>,
     threads: usize,
 }
 
@@ -66,7 +65,6 @@ impl TranslationEngine {
             "madlad400" => 32usize,
             _ => return Err(format!("Unknown translation model kind: {kind}")),
         };
-        let needs_decoder_with_past = false; // MADLAD uses the full decoder each step (no KV cache).
         let threads = threads.clamp(1, 8);
         let env = ort_env()?;
         let load_session = |name: &str| -> Result<Session, String> {
@@ -85,11 +83,6 @@ impl TranslationEngine {
         };
         let encoder = load_session("encoder.onnx")?;
         let decoder = load_session("decoder.onnx")?;
-        let decoder_with_past = if needs_decoder_with_past {
-            Some(load_session("decoder_with_past.onnx")?)
-        } else {
-            None
-        };
         let tokenizer_path = format!("{model_dir}/tokenizer.json");
         let tokenizer = Tokenizer::from_file(&tokenizer_path)
             .map_err(|e| format!("Cannot load tokenizer {tokenizer_path}: {e}"))?;
@@ -99,7 +92,6 @@ impl TranslationEngine {
             tokenizer,
             encoder,
             decoder,
-            decoder_with_past,
             threads,
         })
     }
@@ -343,7 +335,6 @@ impl TranslationEngine {
             .encode(prompt.as_str(), true)
             .map_err(|e| format!("Tokenization failed: {e}"))?;
         let mut input_ids: Vec<i64> = encoding.get_ids().iter().map(|&v| v as i64).collect();
-        println!("MADLAD_IN: {:?}", input_ids);
         if input_ids.len() > MAX_INPUT_TOKENS {
             input_ids.truncate(MAX_INPUT_TOKENS - 1);
             input_ids.push(EOS_ID);

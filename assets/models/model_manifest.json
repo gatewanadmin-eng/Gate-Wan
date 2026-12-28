@@ -394,6 +394,9 @@
           "size": 1337165319,
           "sha256": "823b97bf5b3e66b9f6b92760ac141641555edc6dcbadc387bd70560b1437a470",
           "url": "https://huggingface.co/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/encoder_model.onnx",
+          "mirrors": [
+            "https://hf-mirror.com/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/encoder_model.onnx"
+          ],
           "installedAs": "encoder.onnx"
         },
         {
@@ -402,6 +405,9 @@
           "size": 1868748280,
           "sha256": "c801cfcf784e7446e564281c9df5289f64cc333e8ef9e023cb5f54e3a7211b87",
           "url": "https://huggingface.co/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/decoder_model.onnx",
+          "mirrors": [
+            "https://hf-mirror.com/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/decoder_model.onnx"
+          ],
           "installedAs": "decoder.onnx"
         },
         {
@@ -410,6 +416,9 @@
           "size": 1734325036,
           "sha256": "dace064c0e31e2222d7d5919d349c77f55ec5fa73ac0ee7318f9ed5bc53c50fa",
           "url": "https://huggingface.co/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/decoder_with_past_model.onnx",
+          "mirrors": [
+            "https://hf-mirror.com/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/decoder_with_past_model.onnx"
+          ],
           "installedAs": "decoder_with_past.onnx"
         },
         {
@@ -418,6 +427,9 @@
           "size": 16613995,
           "sha256": "03f5d7dc88da0cb4bb6b7a1d9d66ee62f5bd339ef0aaaf6e89d74829df5830c0",
           "url": "https://huggingface.co/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/tokenizer.json",
+          "mirrors": [
+            "https://hf-mirror.com/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx/resolve/main/int8/tokenizer.json"
+          ],
           "installedAs": "tokenizer.json"
         }
       ],

@@ -339,6 +339,34 @@ class ModelDownloadController extends ChangeNotifier {
     ModelFileSpec spec,
     File dest,
   ) async {
+    final candidates = <String>[spec.url, ...spec.mirrors];
+    DownloadFailure? lastFailure;
+    for (final url in candidates) {
+      if (_cancelled) throw const _DownloadCancelled();
+      try {
+        await _downloadFromUrl(client, spec, dest, url);
+        return;
+      } on _DownloadCancelled {
+        rethrow;
+      } on _HashMismatch {
+        rethrow;
+      } on DownloadFailure catch (e) {
+        if (e.kind != 'network') rethrow;
+        lastFailure = e;
+      } catch (e) {
+        lastFailure = DownloadFailure(kind: 'network', detail: e.toString());
+      }
+    }
+    throw lastFailure ??
+        const DownloadFailure(kind: 'network', detail: 'no download URL worked');
+  }
+
+  Future<void> _downloadFromUrl(
+    HttpClient client,
+    ModelFileSpec spec,
+    File dest,
+    String url,
+  ) async {
     final part = File('${dest.path}.part');
     var existing = part.existsSync() ? part.lengthSync() : 0;
     if (existing > spec.size) {
@@ -352,7 +380,7 @@ class ModelDownloadController extends ChangeNotifier {
     }
     if (_cancelled) throw const _DownloadCancelled();
     final request = await client
-        .getUrl(Uri.parse(spec.url))
+        .getUrl(Uri.parse(url))
         .timeout(const Duration(seconds: 20));
     request.followRedirects = true;
     if (existing > 0) {
