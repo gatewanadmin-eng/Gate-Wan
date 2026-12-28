@@ -14,19 +14,19 @@
 use std::f64;
 
 /// Edge length of the AuraFace / ArcFace input image.
-pub const FACE_INPUT_SIZE: usize = 112;
+pub(crate) const FACE_INPUT_SIZE: usize = 112;
 
 /// Number of values in one embedding (ResNet-100 / ArcFace output).
-pub const FACE_EMBEDDING_LENGTH: usize = 512;
+pub(crate) const FACE_EMBEDDING_LENGTH: usize = 512;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct FacePoint {
+pub(crate) struct FacePoint {
     pub x: f64,
     pub y: f64,
 }
 
 /// Five-point ArcFace reference template for a 112x112 aligned face.
-pub const ARC_FACE_TEMPLATE: [FacePoint; 5] = [
+pub(crate) const ARC_FACE_TEMPLATE: [FacePoint; 5] = [
     FacePoint { x: 38.2946, y: 51.6963 },
     FacePoint { x: 73.5318, y: 51.5014 },
     FacePoint { x: 56.0252, y: 71.7366 },
@@ -35,7 +35,7 @@ pub const ARC_FACE_TEMPLATE: [FacePoint; 5] = [
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct SimilarityTransform {
+pub(crate) struct SimilarityTransform {
     pub a: f64,
     pub b: f64,
     pub tx: f64,
@@ -43,14 +43,14 @@ pub struct SimilarityTransform {
 }
 
 impl SimilarityTransform {
-    pub fn apply(&self, p: FacePoint) -> FacePoint {
+    pub(crate) fn apply(&self, p: FacePoint) -> FacePoint {
         FacePoint {
             x: self.a * p.x - self.b * p.y + self.tx,
             y: self.b * p.x + self.a * p.y + self.ty,
         }
     }
 
-    pub fn invert(&self, p: FacePoint) -> FacePoint {
+    pub(crate) fn invert(&self, p: FacePoint) -> FacePoint {
         let det = self.a * self.a + self.b * self.b;
         if det < 1e-12 {
             return FacePoint { x: 0.0, y: 0.0 };
@@ -66,7 +66,7 @@ impl SimilarityTransform {
 
 /// Least-squares similarity transform from `source` to `destination`.
 /// Returns `None` when the source points are degenerate.
-pub fn estimate_similarity_transform(
+pub(crate) fn estimate_similarity_transform(
     source: &[FacePoint],
     destination: &[FacePoint],
 ) -> Option<SimilarityTransform> {
@@ -115,7 +115,7 @@ pub fn estimate_similarity_transform(
 /// for `auraface_float16.tflite`: `size x size x 3`, RGB, `(p - 127.5) / 127.5`.
 ///
 /// `image_rgb` must contain `width * height * 3` bytes in RGB order.
-pub fn align_face_to_input(
+pub(crate) fn align_face_to_input(
     image_rgb: &[u8],
     width: usize,
     height: usize,
@@ -204,7 +204,7 @@ fn pixel(image_rgb: &[u8], width: usize, x: usize, y: usize) -> (f64, f64, f64) 
 }
 
 /// Cosine similarity of two embeddings.
-pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
+pub(crate) fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
     if a.is_empty() || a.len() != b.len() {
         return 0.0;
     }
@@ -223,7 +223,7 @@ pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
 }
 
 /// Returns a unit-length copy of `values`.
-pub fn l2_normalize(values: &[f32]) -> Vec<f32> {
+pub(crate) fn l2_normalize(values: &[f32]) -> Vec<f32> {
     let mut sum = 0.0f32;
     for &v in values {
         sum += v * v;
@@ -236,7 +236,7 @@ pub fn l2_normalize(values: &[f32]) -> Vec<f32> {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FaceMatchOutcome {
+pub(crate) enum FaceMatchOutcome {
     Match,
     Review,
     NoMatch,
@@ -245,7 +245,7 @@ pub enum FaceMatchOutcome {
 /// Three-way decision from a cosine score and two thresholds.
 /// `review_margin` is the band below `match_threshold` that still routes to
 /// human review instead of a hard no-match.
-pub fn decide_face_match(
+pub(crate) fn decide_face_match(
     score: f32,
     match_threshold: f32,
     review_margin: f32,

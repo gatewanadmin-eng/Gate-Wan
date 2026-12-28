@@ -45,6 +45,9 @@ dependencies:
   google_mlkit_text_recognition: 0.17.1
   google_mlkit_face_detection: ^0.15.1
 
+  # Offline maps (all five platforms: Android, iOS, Windows, Linux, macOS).
+  maplibre: ^0.2.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
