@@ -47,6 +47,8 @@ dependencies:
 
   # Offline maps (all five platforms: Android, iOS, Windows, Linux, macOS).
   maplibre: ^0.2.0
+  geonames_offline: ^0.1.0
+  geolocator: ^14.2.0
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +68,7 @@ flutter:
     - assets/data/languages.json
     - assets/data/countries_languages.json
     - assets/models/model_manifest.json
+    - assets/face_thresholds.json
     - assets/tessdata_config.json
     - assets/tessdata/
     - assets/fonts/Vazirmatn-Regular.ttf

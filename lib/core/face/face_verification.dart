@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:gatewan/core/face/auraface_embedding.dart';
 import 'package:gatewan/core/face/face_alignment.dart';
+import 'package:gatewan/core/face/face_math_bridge.dart';
 import 'package:gatewan/core/face/face_detector_port.dart';
 
 enum FaceMatchOutcome { match, review, noMatch, noFaceLive, noFaceDocument }
@@ -37,6 +38,8 @@ class FaceVerificationService {
     required this.tempDirectory,
     FaceDetectorPort? detector,
     this.threads = 4,
+    this.matchThreshold = 0.45,
+    this.reviewMargin = 0.05,
   }) : detector = detector ?? MlKitFaceDetectorPort();
 
   final String modelPath;
@@ -44,17 +47,29 @@ class FaceVerificationService {
   final FaceDetectorPort detector;
   final int threads;
 
-  /// Provisional thresholds. The prompt requires calibration with valid test
-  /// data before release; values near the boundary go to human review instead
-  /// of an automatic reject.
-  static const double matchThreshold = 0.45;
-  static const double reviewMargin = 0.05;
+  /// Cosine similarity at or above which a pair is an automatic match.
+  final double matchThreshold;
 
-  static FaceMatchOutcome classifyScore(double score) {
+  /// Band below [matchThreshold] that still routes to human review.
+  final double reviewMargin;
+
+  /// Provisional defaults. Calibrate with real data using
+  /// [FaceThresholdCalibrator] before release.
+  static const double defaultMatchThreshold = 0.45;
+  static const double defaultReviewMargin = 0.05;
+
+  static FaceMatchOutcome classifyScore(
+    double score, {
+    double matchThreshold = defaultMatchThreshold,
+    double reviewMargin = defaultReviewMargin,
+  }) {
     if (score >= matchThreshold) return FaceMatchOutcome.match;
     if (score >= matchThreshold - reviewMargin) return FaceMatchOutcome.review;
     return FaceMatchOutcome.noMatch;
   }
+
+  FaceMatchOutcome classifyInstanceScore(double score) =>
+      classifyScore(score, matchThreshold: matchThreshold, reviewMargin: reviewMargin);
 
   Future<FaceVerificationResult> verify({
     required Uint8List liveImageBytes,
@@ -103,9 +118,12 @@ class FaceVerificationService {
         alignedInput: docInput,
         threads: threads,
       );
-      final score = cosineSimilarity(liveEmbedding, docEmbedding);
+      final score = const FaceMathBridge().cosineSimilarity(
+        liveEmbedding.toList(),
+        docEmbedding.toList(),
+      );
       return FaceVerificationResult(
-        outcome: classifyScore(score),
+        outcome: classifyInstanceScore(score),
         score: score,
       );
     } finally {

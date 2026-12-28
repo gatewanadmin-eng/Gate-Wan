@@ -3,6 +3,8 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:gatewan/core/face/face_alignment.dart';
+import 'package:gatewan/core/face/face_math_bridge.dart';
+import 'package:gatewan/src/rust/api/face.dart' as rust;
 import 'package:tflite_flutter/tflite_flutter.dart' as tflite;
 
 /// Runs `auraface_float16.tflite` on one aligned face.
@@ -13,7 +15,17 @@ Future<Float32List> computeAuraFaceEmbedding({
   required String modelPath,
   required Float32List alignedInput,
   int threads = 4,
-}) {
+}) async {
+  if (rustFaceMathAvailable) {
+    try {
+      return await rust.computeAurafaceEmbedding(
+        modelPath: modelPath,
+        alignedInput: alignedInput,
+      );
+    } catch (_) {
+      // Fall through to the Dart TFLite runtime.
+    }
+  }
   return Isolate.run(
     () => computeAuraFaceEmbeddingSync(
       modelPath: modelPath,

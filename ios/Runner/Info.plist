@@ -4,6 +4,8 @@
 <dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Gate Wan uses the camera to scan documents, bank cards and QR codes, and to check your face.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Gate Wan uses your location to pick the address of your residence.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Gate Wan uses the gallery to pick photos of your identity document and payment cards.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

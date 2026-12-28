@@ -52,6 +52,14 @@ Float32List alignFaceToInput({
   size: size,
 );
 
+Future<Float32List> computeAurafaceEmbedding({
+  required String modelPath,
+  required List<double> alignedInput,
+}) => RustLib.instance.api.crateApiFaceComputeAurafaceEmbedding(
+  modelPath: modelPath,
+  alignedInput: alignedInput,
+);
+
 enum FaceMatchOutcome { match, review, noMatch }
 
 class FacePoint {

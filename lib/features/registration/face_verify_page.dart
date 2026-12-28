@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:gatewan/core/face/face_model_installer.dart';
+import 'package:gatewan/core/face/face_threshold_config.dart';
 import 'package:gatewan/core/face/face_verification.dart';
 import 'package:gatewan/core/i18n/app_text.dart';
 import 'package:gatewan/core/i18n/generated/app_localizations.dart';
@@ -93,10 +94,13 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
       _phase = _Phase.comparing;
       _result = null;
     });
+    final thresholds = await loadFaceThresholds();
     final service = FaceVerificationService(
       modelPath: widget.installer.modelFile.path,
       tempDirectory: widget.tempDirectory,
       threads: widget.threads,
+      matchThreshold: thresholds.matchThreshold,
+      reviewMargin: thresholds.reviewMargin,
     );
     try {
       final result = await service.verify(

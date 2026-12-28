@@ -9,6 +9,7 @@ import 'package:gatewan/core/security/secret_store.dart';
 import 'package:gatewan/core/translation/model_download.dart';
 import 'package:gatewan/core/translation/model_manager.dart';
 import 'package:gatewan/core/translation/translation_engine.dart';
+import 'package:gatewan/core/face/face_math_bridge.dart';
 import 'package:gatewan/src/rust/frb_generated.dart';
 import 'package:gatewan/app/gatewan_app.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
   AppController? controller;
   try {
     await RustLib.init();
+    markRustReady();
 
     final db = await DatabaseBootstrap.open();
     final supportDirectory = await getApplicationSupportDirectory();

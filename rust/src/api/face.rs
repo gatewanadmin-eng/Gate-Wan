@@ -108,3 +108,11 @@ pub fn align_face_to_input(
     let lm: Vec<face::FacePoint> = landmarks.into_iter().map(Into::into).collect();
     face::align_face_to_input(&image_rgb, width as usize, height as usize, &lm, size as usize)
 }
+
+#[flutter_rust_bridge::frb]
+pub async fn compute_auraface_embedding(
+    model_path: String,
+    aligned_input: Vec<f32>,
+) -> Result<Vec<f32>, String> {
+    crate::face::compute_auraface_embedding_sync(&model_path, &aligned_input)
+}

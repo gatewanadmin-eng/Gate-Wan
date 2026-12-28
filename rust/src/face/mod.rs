@@ -5,11 +5,10 @@
 //! platform-independent so they can be shared across all five targets and
 //! exercised by `cargo test` in CI.
 //!
-//! Note: the actual AuraFace TFLite inference still runs through the bundled
-//! TensorFlow Lite runtime on Android/iOS (see `tflite_flutter`). Moving the
-//! model execution itself into Rust needs a TFLite runtime crate that builds
-//! without Bazel (blocked: `tflitec` requires building TensorFlow from source).
-//! The math below is the first, verifiable step of that migration.
+//! AuraFace TFLite inference now runs in Rust through `tract-tflite`, in
+//! addition to the pure-Rust alignment/similarity helpers below. The Dart
+//! side keeps a `tflite_flutter` fallback for hosts where the native library
+//! is unavailable (tests).
 
 use std::f64;
 
@@ -322,5 +321,63 @@ mod tests {
         assert_eq!(decide_face_match(0.5, 0.45, 0.05), FaceMatchOutcome::Match);
         assert_eq!(decide_face_match(0.42, 0.45, 0.05), FaceMatchOutcome::Review);
         assert_eq!(decide_face_match(0.30, 0.45, 0.05), FaceMatchOutcome::NoMatch);
+    }
+}
+
+/// Runs AuraFace inference in Rust through tract-tflite and returns the
+/// L2-normalised 512-d embedding. Synchronous; callers (the FRB API) are
+/// responsible for offloading to a background thread.
+pub(crate) fn compute_auraface_embedding_sync(
+    model_path: &str,
+    aligned_input: &[f32],
+) -> Result<Vec<f32>, String> {
+    use std::fs::File;
+    use std::io::Read;
+    use tract_tflite::prelude::*;
+
+    if aligned_input.len() != FACE_INPUT_SIZE * FACE_INPUT_SIZE * 3 {
+        return Err(format!(
+            "Expected 112x112x3 values, got {}",
+            aligned_input.len()
+        ));
+    }
+    let mut file = File::open(model_path).map_err(|e| e.to_string())?;
+    let mut buf = Vec::new();
+    file.read_to_end(&mut buf).map_err(|e| e.to_string())?;
+    let model = tract_tflite::tflite()
+        .model_for_read(&mut &buf[..])
+        .map_err(|e| e.to_string())?;
+    let runnable = model.into_runnable().map_err(|e| e.to_string())?;
+    let tensor = Tensor::from_shape(&[1, 112, 112, 3], aligned_input)
+        .map_err(|e| e.to_string())?;
+    let result = runnable
+        .run(tvec![tensor.into()])
+        .map_err(|e| e.to_string())?;
+    let view = result[0]
+        .to_plain_array_view::<f32>()
+        .map_err(|e| e.to_string())?;
+    let mut embedding: Vec<f32> = view.iter().copied().collect();
+    embedding = l2_normalize(&embedding);
+    if embedding.len() != FACE_EMBEDDING_LENGTH {
+        return Err(format!(
+            "Unexpected AuraFace output size: {}",
+            embedding.len()
+        ));
+    }
+    Ok(embedding)
+}
+
+#[cfg(test)]
+mod inference_tests {
+    use super::*;
+
+    #[test]
+    #[ignore]
+    fn rust_inference_runs_on_real_model() {
+        let input = vec![0.0f32; FACE_INPUT_SIZE * FACE_INPUT_SIZE * 3];
+        let out = compute_auraface_embedding_sync("/tmp/model.tflite", &input);
+        let v = out.expect("inference should succeed");
+        assert_eq!(v.len(), FACE_EMBEDDING_LENGTH);
+        assert!(v.iter().all(|x| x.is_finite()));
     }
 }
