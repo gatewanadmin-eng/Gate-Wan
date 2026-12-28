@@ -532,6 +532,762 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English:'**
   String get licenseLegalNotePrefix;
+
+  /// No description provided for @regWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your Gate Wan account'**
+  String get regWelcomeTitle;
+
+  /// No description provided for @regWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the registration form to verify your identity. Your data stays on this device and is sent only after your consent.'**
+  String get regWelcomeBody;
+
+  /// No description provided for @regStartButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start registration'**
+  String get regStartButton;
+
+  /// No description provided for @regContinueDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue saved form'**
+  String get regContinueDraft;
+
+  /// No description provided for @regNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get regNext;
+
+  /// No description provided for @regBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get regBack;
+
+  /// No description provided for @regSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get regSkip;
+
+  /// No description provided for @regRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get regRequired;
+
+  /// No description provided for @regStepCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country and personal details'**
+  String get regStepCountry;
+
+  /// No description provided for @regCountryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Country of residence'**
+  String get regCountryLabel;
+
+  /// No description provided for @regSelectCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose country'**
+  String get regSelectCountry;
+
+  /// No description provided for @regFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get regFirstName;
+
+  /// No description provided for @regLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get regLastName;
+
+  /// No description provided for @regFatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Father name'**
+  String get regFatherName;
+
+  /// No description provided for @regBirthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth date'**
+  String get regBirthDate;
+
+  /// No description provided for @regSelectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get regSelectDate;
+
+  /// No description provided for @regEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get regEducation;
+
+  /// No description provided for @regEmployment.
+  ///
+  /// In en, this message translates to:
+  /// **'Employment status'**
+  String get regEmployment;
+
+  /// No description provided for @regEmploymentEmployed.
+  ///
+  /// In en, this message translates to:
+  /// **'Employed'**
+  String get regEmploymentEmployed;
+
+  /// No description provided for @regEmploymentStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Student'**
+  String get regEmploymentStudent;
+
+  /// No description provided for @regEmploymentUnemployed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unemployed'**
+  String get regEmploymentUnemployed;
+
+  /// No description provided for @regEmploymentOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get regEmploymentOther;
+
+  /// No description provided for @regJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get regJob;
+
+  /// No description provided for @regRequestedJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested job or service'**
+  String get regRequestedJob;
+
+  /// No description provided for @regProblemReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem report (optional)'**
+  String get regProblemReport;
+
+  /// No description provided for @regDocumentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity document type'**
+  String get regDocumentType;
+
+  /// No description provided for @regDocumentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity document number'**
+  String get regDocumentNumber;
+
+  /// No description provided for @regStepIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity document'**
+  String get regStepIdentity;
+
+  /// No description provided for @regDocumentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a clear photo of your national ID card. The face on the card is compared with your live face in a later step.'**
+  String get regDocumentHelp;
+
+  /// No description provided for @regDocumentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'An identity document photo is required.'**
+  String get regDocumentRequired;
+
+  /// No description provided for @regDocumentOcr.
+  ///
+  /// In en, this message translates to:
+  /// **'Extract text from document'**
+  String get regDocumentOcr;
+
+  /// No description provided for @regDocumentTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is larger than 10 MB.'**
+  String get regDocumentTooLarge;
+
+  /// No description provided for @regDocumentPickerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected image.'**
+  String get regDocumentPickerError;
+
+  /// No description provided for @regPickImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get regPickImage;
+
+  /// No description provided for @regRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get regRemove;
+
+  /// No description provided for @regStepContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact and address'**
+  String get regStepContact;
+
+  /// No description provided for @regPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get regPhone;
+
+  /// No description provided for @regAddPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add phone number'**
+  String get regAddPhone;
+
+  /// No description provided for @regPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get regPhoneHint;
+
+  /// No description provided for @regPhoneMax.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to five phone numbers.'**
+  String get regPhoneMax;
+
+  /// No description provided for @regPostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get regPostalCode;
+
+  /// No description provided for @regPostalInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid postal code for the selected country.'**
+  String get regPostalInvalid;
+
+  /// No description provided for @regHomeAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Home address'**
+  String get regHomeAddress;
+
+  /// No description provided for @regWorkAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Work address'**
+  String get regWorkAddress;
+
+  /// No description provided for @regStepCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank cards'**
+  String get regStepCards;
+
+  /// No description provided for @regCardsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add up to ten card numbers. Enter the number by hand, scan the card, or scan its QR code. Never enter the CVV or PIN.'**
+  String get regCardsHelp;
+
+  /// No description provided for @regAddCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Add card number'**
+  String get regAddCard;
+
+  /// No description provided for @regCardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Card number'**
+  String get regCardNumber;
+
+  /// No description provided for @regCardScanCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan card'**
+  String get regCardScanCamera;
+
+  /// No description provided for @regCardScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get regCardScanQr;
+
+  /// No description provided for @regCardScanGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get regCardScanGallery;
+
+  /// No description provided for @regCardCandidatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the card number'**
+  String get regCardCandidatesTitle;
+
+  /// No description provided for @regCardCandidatesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan may read other text too. Choose the number you want, or correct it by hand.'**
+  String get regCardCandidatesHelp;
+
+  /// No description provided for @regCardCandidateVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Passes length and Luhn check'**
+  String get regCardCandidateVerified;
+
+  /// No description provided for @regCardCandidateUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get regCardCandidateUnverified;
+
+  /// No description provided for @regCardManualEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Use manual entry'**
+  String get regCardManualEntry;
+
+  /// No description provided for @regCardNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No card number found. Enter it by hand.'**
+  String get regCardNoneFound;
+
+  /// No description provided for @regCardQrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code format is not supported.'**
+  String get regCardQrUnknown;
+
+  /// No description provided for @regCardQrNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No card number found in this QR code.'**
+  String get regCardQrNothing;
+
+  /// No description provided for @regCardLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to ten card numbers.'**
+  String get regCardLimit;
+
+  /// No description provided for @regCardInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The card number needs review. Check the digits.'**
+  String get regCardInvalid;
+
+  /// No description provided for @regCardConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to save these card numbers on this encrypted device.'**
+  String get regCardConsent;
+
+  /// No description provided for @regTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash'**
+  String get regTorch;
+
+  /// No description provided for @regCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture'**
+  String get regCapture;
+
+  /// No description provided for @regCameraStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting camera…'**
+  String get regCameraStarting;
+
+  /// No description provided for @regCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera is not available.'**
+  String get regCameraError;
+
+  /// No description provided for @regScanFrameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the card inside the frame'**
+  String get regScanFrameHint;
+
+  /// No description provided for @regScanQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the QR code inside the frame'**
+  String get regScanQrHint;
+
+  /// No description provided for @regStepFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Face verification'**
+  String get regStepFace;
+
+  /// No description provided for @regFaceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'First, complete the liveness challenge. Then the app compares your live face with the face on your identity document.'**
+  String get regFaceIntro;
+
+  /// No description provided for @regFaceConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the liveness check and the face comparison on this device.'**
+  String get regFaceConsent;
+
+  /// No description provided for @regStartFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Start liveness check'**
+  String get regStartFace;
+
+  /// No description provided for @regFaceLivenessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Liveness check'**
+  String get regFaceLivenessTitle;
+
+  /// No description provided for @regFaceLivenessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your face inside the frame and follow the steps.'**
+  String get regFaceLivenessHint;
+
+  /// No description provided for @regFaceStatusNoFace.
+  ///
+  /// In en, this message translates to:
+  /// **'No face found. Look at the camera.'**
+  String get regFaceStatusNoFace;
+
+  /// No description provided for @regFaceStatusMultiple.
+  ///
+  /// In en, this message translates to:
+  /// **'More than one face is visible.'**
+  String get regFaceStatusMultiple;
+
+  /// No description provided for @regFaceStatusTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Move closer.'**
+  String get regFaceStatusTooFar;
+
+  /// No description provided for @regFaceStatusTooClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Move back.'**
+  String get regFaceStatusTooClose;
+
+  /// No description provided for @regFaceStatusNotCentered.
+  ///
+  /// In en, this message translates to:
+  /// **'Center your face in the frame.'**
+  String get regFaceStatusNotCentered;
+
+  /// No description provided for @regFaceStatusLowLight.
+  ///
+  /// In en, this message translates to:
+  /// **'The light is too low.'**
+  String get regFaceStatusLowLight;
+
+  /// No description provided for @regFaceStatusOverExposed.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is too bright.'**
+  String get regFaceStatusOverExposed;
+
+  /// No description provided for @regFaceStatusBlurry.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is blurry. Hold the phone still.'**
+  String get regFaceStatusBlurry;
+
+  /// No description provided for @regFaceStatusFake.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoof attempt detected. Use a real face.'**
+  String get regFaceStatusFake;
+
+  /// No description provided for @regFaceStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Follow the next instruction.'**
+  String get regFaceStatusReady;
+
+  /// No description provided for @regFaceStatusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Performing the challenge…'**
+  String get regFaceStatusInProgress;
+
+  /// No description provided for @regFaceStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Liveness check passed.'**
+  String get regFaceStatusCompleted;
+
+  /// No description provided for @regFaceStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Liveness check failed.'**
+  String get regFaceStatusFailed;
+
+  /// No description provided for @regFaceActionBlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Blink your eyes'**
+  String get regFaceActionBlink;
+
+  /// No description provided for @regFaceActionTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowly turn your head left'**
+  String get regFaceActionTurnLeft;
+
+  /// No description provided for @regFaceActionTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Slowly turn your head right'**
+  String get regFaceActionTurnRight;
+
+  /// No description provided for @regFaceActionLookUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Look up'**
+  String get regFaceActionLookUp;
+
+  /// No description provided for @regFaceActionLookDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Look down'**
+  String get regFaceActionLookDown;
+
+  /// No description provided for @regFaceActionSmile.
+  ///
+  /// In en, this message translates to:
+  /// **'Smile naturally'**
+  String get regFaceActionSmile;
+
+  /// No description provided for @regFaceActionOpenMouth.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your mouth'**
+  String get regFaceActionOpenMouth;
+
+  /// No description provided for @regFaceProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get regFaceProgressLabel;
+
+  /// No description provided for @regFaceLivenessFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Liveness failed. Try again.'**
+  String get regFaceLivenessFailed;
+
+  /// No description provided for @regFaceRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get regFaceRetry;
+
+  /// No description provided for @regFaceCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Face comparison'**
+  String get regFaceCheckTitle;
+
+  /// No description provided for @regFaceChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Comparing your face with the document…'**
+  String get regFaceChecking;
+
+  /// No description provided for @regFaceMatchOk.
+  ///
+  /// In en, this message translates to:
+  /// **'The face matches the identity document.'**
+  String get regFaceMatchOk;
+
+  /// No description provided for @regFaceReview.
+  ///
+  /// In en, this message translates to:
+  /// **'The result is near the threshold. It needs a new check or human review.'**
+  String get regFaceReview;
+
+  /// No description provided for @regFaceNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The face does not match the identity document.'**
+  String get regFaceNoMatch;
+
+  /// No description provided for @regFaceNoFaceLive.
+  ///
+  /// In en, this message translates to:
+  /// **'No face was found in the live image. Try again.'**
+  String get regFaceNoFaceLive;
+
+  /// No description provided for @regFaceNoFaceDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'No face was found on the identity document image.'**
+  String get regFaceNoFaceDocument;
+
+  /// No description provided for @regFaceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Face comparison failed.'**
+  String get regFaceError;
+
+  /// No description provided for @regFaceModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Face model download'**
+  String get regFaceModelTitle;
+
+  /// No description provided for @regFaceModelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The face matching model (about 125 MB) is not in the app. Download it once to compare faces on this device.'**
+  String get regFaceModelBody;
+
+  /// No description provided for @regFaceModelDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download face model'**
+  String get regFaceModelDownload;
+
+  /// No description provided for @regFaceModelDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading the face model…'**
+  String get regFaceModelDownloading;
+
+  /// No description provided for @regFaceModelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The face model download failed.'**
+  String get regFaceModelFailed;
+
+  /// No description provided for @regFacePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Face verified'**
+  String get regFacePassed;
+
+  /// No description provided for @regFaceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Face not verified'**
+  String get regFaceFailed;
+
+  /// No description provided for @regStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and finish'**
+  String get regStepReview;
+
+  /// No description provided for @regReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your information'**
+  String get regReviewTitle;
+
+  /// No description provided for @regReviewCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get regReviewCountry;
+
+  /// No description provided for @regReviewName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get regReviewName;
+
+  /// No description provided for @regReviewPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get regReviewPhone;
+
+  /// No description provided for @regReviewCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get regReviewCards;
+
+  /// No description provided for @regReviewFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Face'**
+  String get regReviewFace;
+
+  /// No description provided for @regReviewSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Login secret'**
+  String get regReviewSecret;
+
+  /// No description provided for @regSecretLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a login secret (stored securely)'**
+  String get regSecretLabel;
+
+  /// No description provided for @regConsentFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that the information is correct and I agree to save it on this encrypted device.'**
+  String get regConsentFinal;
+
+  /// No description provided for @regSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete registration'**
+  String get regSubmit;
+
+  /// No description provided for @regSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get regSubmitting;
+
+  /// No description provided for @regSubmitError.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration could not be saved. Try again.'**
+  String get regSubmitError;
+
+  /// No description provided for @regMissingFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the required fields first.'**
+  String get regMissingFields;
 }
 
 class _AppLocalizationsDelegate

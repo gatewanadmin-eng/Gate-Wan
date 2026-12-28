@@ -265,4 +265,398 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licenseLegalNotePrefix => 'English:';
+
+  @override
+  String get regWelcomeTitle => 'Create your Gate Wan account';
+
+  @override
+  String get regWelcomeBody =>
+      'Fill the registration form to verify your identity. Your data stays on this device and is sent only after your consent.';
+
+  @override
+  String get regStartButton => 'Start registration';
+
+  @override
+  String get regContinueDraft => 'Continue saved form';
+
+  @override
+  String get regNext => 'Next';
+
+  @override
+  String get regBack => 'Back';
+
+  @override
+  String get regSkip => 'Skip';
+
+  @override
+  String get regRequired => 'This field is required.';
+
+  @override
+  String get regStepCountry => 'Country and personal details';
+
+  @override
+  String get regCountryLabel => 'Country of residence';
+
+  @override
+  String get regSelectCountry => 'Choose country';
+
+  @override
+  String get regFirstName => 'First name';
+
+  @override
+  String get regLastName => 'Last name';
+
+  @override
+  String get regFatherName => 'Father name';
+
+  @override
+  String get regBirthDate => 'Birth date';
+
+  @override
+  String get regSelectDate => 'Choose date';
+
+  @override
+  String get regEducation => 'Education';
+
+  @override
+  String get regEmployment => 'Employment status';
+
+  @override
+  String get regEmploymentEmployed => 'Employed';
+
+  @override
+  String get regEmploymentStudent => 'Student';
+
+  @override
+  String get regEmploymentUnemployed => 'Unemployed';
+
+  @override
+  String get regEmploymentOther => 'Other';
+
+  @override
+  String get regJob => 'Job title';
+
+  @override
+  String get regRequestedJob => 'Requested job or service';
+
+  @override
+  String get regProblemReport => 'Problem report (optional)';
+
+  @override
+  String get regDocumentType => 'Identity document type';
+
+  @override
+  String get regDocumentNumber => 'Identity document number';
+
+  @override
+  String get regStepIdentity => 'Identity document';
+
+  @override
+  String get regDocumentHelp =>
+      'Add a clear photo of your national ID card. The face on the card is compared with your live face in a later step.';
+
+  @override
+  String get regDocumentRequired => 'An identity document photo is required.';
+
+  @override
+  String get regDocumentOcr => 'Extract text from document';
+
+  @override
+  String get regDocumentTooLarge => 'The image is larger than 10 MB.';
+
+  @override
+  String get regDocumentPickerError => 'Could not read the selected image.';
+
+  @override
+  String get regPickImage => 'Choose photo';
+
+  @override
+  String get regRemove => 'Remove';
+
+  @override
+  String get regStepContact => 'Contact and address';
+
+  @override
+  String get regPhone => 'Phone number';
+
+  @override
+  String get regAddPhone => 'Add phone number';
+
+  @override
+  String get regPhoneHint => 'Phone number';
+
+  @override
+  String get regPhoneMax => 'You can save up to five phone numbers.';
+
+  @override
+  String get regPostalCode => 'Postal code';
+
+  @override
+  String get regPostalInvalid =>
+      'Invalid postal code for the selected country.';
+
+  @override
+  String get regHomeAddress => 'Home address';
+
+  @override
+  String get regWorkAddress => 'Work address';
+
+  @override
+  String get regStepCards => 'Bank cards';
+
+  @override
+  String get regCardsHelp =>
+      'Add up to ten card numbers. Enter the number by hand, scan the card, or scan its QR code. Never enter the CVV or PIN.';
+
+  @override
+  String get regAddCard => 'Add card number';
+
+  @override
+  String get regCardNumber => 'Card number';
+
+  @override
+  String get regCardScanCamera => 'Scan card';
+
+  @override
+  String get regCardScanQr => 'Scan QR code';
+
+  @override
+  String get regCardScanGallery => 'Choose from gallery';
+
+  @override
+  String get regCardCandidatesTitle => 'Select the card number';
+
+  @override
+  String get regCardCandidatesHelp =>
+      'The scan may read other text too. Choose the number you want, or correct it by hand.';
+
+  @override
+  String get regCardCandidateVerified => 'Passes length and Luhn check';
+
+  @override
+  String get regCardCandidateUnverified => 'Needs review';
+
+  @override
+  String get regCardManualEntry => 'Use manual entry';
+
+  @override
+  String get regCardNoneFound => 'No card number found. Enter it by hand.';
+
+  @override
+  String get regCardQrUnknown => 'This QR code format is not supported.';
+
+  @override
+  String get regCardQrNothing => 'No card number found in this QR code.';
+
+  @override
+  String get regCardLimit => 'You can save up to ten card numbers.';
+
+  @override
+  String get regCardInvalid =>
+      'The card number needs review. Check the digits.';
+
+  @override
+  String get regCardConsent =>
+      'I agree to save these card numbers on this encrypted device.';
+
+  @override
+  String get regTorch => 'Flash';
+
+  @override
+  String get regCapture => 'Capture';
+
+  @override
+  String get regCameraStarting => 'Starting camera…';
+
+  @override
+  String get regCameraError => 'Camera is not available.';
+
+  @override
+  String get regScanFrameHint => 'Place the card inside the frame';
+
+  @override
+  String get regScanQrHint => 'Place the QR code inside the frame';
+
+  @override
+  String get regStepFace => 'Face verification';
+
+  @override
+  String get regFaceIntro =>
+      'First, complete the liveness challenge. Then the app compares your live face with the face on your identity document.';
+
+  @override
+  String get regFaceConsent =>
+      'I agree to the liveness check and the face comparison on this device.';
+
+  @override
+  String get regStartFace => 'Start liveness check';
+
+  @override
+  String get regFaceLivenessTitle => 'Liveness check';
+
+  @override
+  String get regFaceLivenessHint =>
+      'Keep your face inside the frame and follow the steps.';
+
+  @override
+  String get regFaceStatusNoFace => 'No face found. Look at the camera.';
+
+  @override
+  String get regFaceStatusMultiple => 'More than one face is visible.';
+
+  @override
+  String get regFaceStatusTooFar => 'Move closer.';
+
+  @override
+  String get regFaceStatusTooClose => 'Move back.';
+
+  @override
+  String get regFaceStatusNotCentered => 'Center your face in the frame.';
+
+  @override
+  String get regFaceStatusLowLight => 'The light is too low.';
+
+  @override
+  String get regFaceStatusOverExposed => 'The image is too bright.';
+
+  @override
+  String get regFaceStatusBlurry =>
+      'The image is blurry. Hold the phone still.';
+
+  @override
+  String get regFaceStatusFake => 'Spoof attempt detected. Use a real face.';
+
+  @override
+  String get regFaceStatusReady => 'Ready. Follow the next instruction.';
+
+  @override
+  String get regFaceStatusInProgress => 'Performing the challenge…';
+
+  @override
+  String get regFaceStatusCompleted => 'Liveness check passed.';
+
+  @override
+  String get regFaceStatusFailed => 'Liveness check failed.';
+
+  @override
+  String get regFaceActionBlink => 'Blink your eyes';
+
+  @override
+  String get regFaceActionTurnLeft => 'Slowly turn your head left';
+
+  @override
+  String get regFaceActionTurnRight => 'Slowly turn your head right';
+
+  @override
+  String get regFaceActionLookUp => 'Look up';
+
+  @override
+  String get regFaceActionLookDown => 'Look down';
+
+  @override
+  String get regFaceActionSmile => 'Smile naturally';
+
+  @override
+  String get regFaceActionOpenMouth => 'Open your mouth';
+
+  @override
+  String get regFaceProgressLabel => 'Progress';
+
+  @override
+  String get regFaceLivenessFailed => 'Liveness failed. Try again.';
+
+  @override
+  String get regFaceRetry => 'Try again';
+
+  @override
+  String get regFaceCheckTitle => 'Face comparison';
+
+  @override
+  String get regFaceChecking => 'Comparing your face with the document…';
+
+  @override
+  String get regFaceMatchOk => 'The face matches the identity document.';
+
+  @override
+  String get regFaceReview =>
+      'The result is near the threshold. It needs a new check or human review.';
+
+  @override
+  String get regFaceNoMatch => 'The face does not match the identity document.';
+
+  @override
+  String get regFaceNoFaceLive =>
+      'No face was found in the live image. Try again.';
+
+  @override
+  String get regFaceNoFaceDocument =>
+      'No face was found on the identity document image.';
+
+  @override
+  String get regFaceError => 'Face comparison failed.';
+
+  @override
+  String get regFaceModelTitle => 'Face model download';
+
+  @override
+  String get regFaceModelBody =>
+      'The face matching model (about 125 MB) is not in the app. Download it once to compare faces on this device.';
+
+  @override
+  String get regFaceModelDownload => 'Download face model';
+
+  @override
+  String get regFaceModelDownloading => 'Downloading the face model…';
+
+  @override
+  String get regFaceModelFailed => 'The face model download failed.';
+
+  @override
+  String get regFacePassed => 'Face verified';
+
+  @override
+  String get regFaceFailed => 'Face not verified';
+
+  @override
+  String get regStepReview => 'Review and finish';
+
+  @override
+  String get regReviewTitle => 'Check your information';
+
+  @override
+  String get regReviewCountry => 'Country';
+
+  @override
+  String get regReviewName => 'Name';
+
+  @override
+  String get regReviewPhone => 'Phone';
+
+  @override
+  String get regReviewCards => 'Cards';
+
+  @override
+  String get regReviewFace => 'Face';
+
+  @override
+  String get regReviewSecret => 'Login secret';
+
+  @override
+  String get regSecretLabel => 'Choose a login secret (stored securely)';
+
+  @override
+  String get regConsentFinal =>
+      'I confirm that the information is correct and I agree to save it on this encrypted device.';
+
+  @override
+  String get regSubmit => 'Complete registration';
+
+  @override
+  String get regSubmitting => 'Saving…';
+
+  @override
+  String get regSubmitError => 'Registration could not be saved. Try again.';
+
+  @override
+  String get regMissingFields => 'Complete the required fields first.';
 }

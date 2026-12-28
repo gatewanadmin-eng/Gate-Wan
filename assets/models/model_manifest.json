@@ -711,6 +711,31 @@
       "source": "https://huggingface.co/google/madlad400-3b-mt",
       "license": "Apache-2.0",
       "conversionSource": "https://huggingface.co/OpenVoiceOS-Model-Exports/madlad400-3b-mt-onnx"
+    },
+    "auraface": {
+      "name": "AuraFace (float16)",
+      "kind": "face",
+      "recommendedTier": "all",
+      "description": "Face matching model: compares the ID document face with the live face. 512-d embeddings.",
+      "totalBytes": 130432000,
+      "files": [
+        {
+          "name": "auraface_float16.tflite",
+          "role": "embedding",
+          "size": 130432000,
+          "sha256": "a02652542e75322f3869f067f2f12cc97c12939c85b63490b84dd19d5d552068",
+          "blake3": "c792dc1e054b3fe011f5f7468473f492ad586b30ac20815da55a6fa05373d7e1",
+          "url": "https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/model-v2/auraface_float16.tflite",
+          "installedAs": "auraface_float16.tflite",
+          "input": "1x112x112x3 float32, RGB, (p-127.5)/127.5, 5-point aligned",
+          "output": "1x512 float32, L2 normalized"
+        }
+      ],
+      "languages": [],
+      "source": "https://huggingface.co/fal/AuraFace-v1",
+      "license": "Apache-2.0",
+      "conversionSource": "https://github.com/gatewanadmin-eng/Gate-Wan/releases/tag/model-v2",
+      "usedBy": "registration.face_match"
     }
   },
   "phase2": {

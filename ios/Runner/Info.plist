@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Gate Wan uses the camera to scan documents, bank cards and QR codes, and to check your face.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Gate Wan uses the gallery to pick photos of your identity document and payment cards.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

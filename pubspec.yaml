@@ -32,6 +32,19 @@ dependencies:
   disk_space_plus: ^0.2.8
   ffi: ^2.1.4
 
+  # Step 3: registration form, card scan, face liveness and matching.
+  camera: ^0.12.0+1
+  image: ^4.15.1
+  image_picker: ^1.2.4
+  mobile_scanner: 7.5.1
+  liveness_edge_flutter: ^0.3.2
+  tflite_flutter: ^0.12.1
+  # tesseract for document OCR (section 16 of prompt).
+  tesseract_ocr: ^0.6.0
+  # 0.17.1 shares google_mlkit_commons ^0.13.0 with google_mlkit_face_detection.
+  google_mlkit_text_recognition: 0.17.1
+  google_mlkit_face_detection: ^0.15.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -50,6 +63,8 @@ flutter:
     - assets/data/languages.json
     - assets/data/countries_languages.json
     - assets/models/model_manifest.json
+    - assets/tessdata_config.json
+    - assets/tessdata/
     - assets/fonts/Vazirmatn-Regular.ttf
     - assets/fonts/NotoSans-Regular.ttf
   fonts:

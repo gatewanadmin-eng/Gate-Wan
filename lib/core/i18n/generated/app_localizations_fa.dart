@@ -265,4 +265,397 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get licenseLegalNotePrefix => 'انگلیسی:';
+
+  @override
+  String get regWelcomeTitle => 'ساخت حساب گیت ون';
+
+  @override
+  String get regWelcomeBody =>
+      'فرم ثبت‌نام را پر کنید تا هویت شما بررسی شود. داده‌های شما روی همین دستگاه می‌ماند و فقط با رضایت شما ارسال می‌شود.';
+
+  @override
+  String get regStartButton => 'شروع ثبت‌نام';
+
+  @override
+  String get regContinueDraft => 'ادامهٔ فرم ذخیره‌شده';
+
+  @override
+  String get regNext => 'بعدی';
+
+  @override
+  String get regBack => 'بازگشت';
+
+  @override
+  String get regSkip => 'رد کردن';
+
+  @override
+  String get regRequired => 'این فیلد لازم است.';
+
+  @override
+  String get regStepCountry => 'کشور و اطلاعات شخصی';
+
+  @override
+  String get regCountryLabel => 'کشور محل زندگی';
+
+  @override
+  String get regSelectCountry => 'انتخاب کشور';
+
+  @override
+  String get regFirstName => 'نام';
+
+  @override
+  String get regLastName => 'نام خانوادگی';
+
+  @override
+  String get regFatherName => 'نام پدر';
+
+  @override
+  String get regBirthDate => 'تاریخ تولد';
+
+  @override
+  String get regSelectDate => 'انتخاب تاریخ';
+
+  @override
+  String get regEducation => 'تحصیلات';
+
+  @override
+  String get regEmployment => 'وضعیت اشتغال';
+
+  @override
+  String get regEmploymentEmployed => 'شاغل';
+
+  @override
+  String get regEmploymentStudent => 'دانشجو یا دانش‌آموز';
+
+  @override
+  String get regEmploymentUnemployed => 'بیکار';
+
+  @override
+  String get regEmploymentOther => 'سایر';
+
+  @override
+  String get regJob => 'شغل';
+
+  @override
+  String get regRequestedJob => 'شغل یا خدمت درخواستی';
+
+  @override
+  String get regProblemReport => 'گزارش مشکل (اختیاری)';
+
+  @override
+  String get regDocumentType => 'نوع مدرک هویتی';
+
+  @override
+  String get regDocumentNumber => 'شمارهٔ مدرک هویتی';
+
+  @override
+  String get regStepIdentity => 'مدرک هویتی';
+
+  @override
+  String get regDocumentHelp =>
+      'یک عکس واضح از کارت ملی خود اضافه کنید. چهرهٔ کارت در مرحلهٔ بعد با چهرهٔ زندهٔ شما مقایسه می‌شود.';
+
+  @override
+  String get regDocumentRequired => 'عکس مدرک هویتی لازم است.';
+
+  @override
+  String get regDocumentOcr => 'استخراج متن از مدرک';
+
+  @override
+  String get regDocumentTooLarge => 'حجم تصویر بیشتر از ۱۰ مگابایت است.';
+
+  @override
+  String get regDocumentPickerError => 'خواندن تصویر انتخاب‌شده ممکن نشد.';
+
+  @override
+  String get regPickImage => 'انتخاب تصویر';
+
+  @override
+  String get regRemove => 'حذف';
+
+  @override
+  String get regStepContact => 'تماس و نشانی';
+
+  @override
+  String get regPhone => 'شماره تلفن';
+
+  @override
+  String get regAddPhone => 'افزودن شماره تلفن';
+
+  @override
+  String get regPhoneHint => 'شماره تلفن';
+
+  @override
+  String get regPhoneMax => 'حداکثر پنج شماره تلفن می‌توانید ذخیره کنید.';
+
+  @override
+  String get regPostalCode => 'کد پستی';
+
+  @override
+  String get regPostalInvalid => 'کد پستی برای کشور انتخاب‌شده نامعتبر است.';
+
+  @override
+  String get regHomeAddress => 'نشانی محل زندگی';
+
+  @override
+  String get regWorkAddress => 'نشانی محل کار';
+
+  @override
+  String get regStepCards => 'کارت‌های بانکی';
+
+  @override
+  String get regCardsHelp =>
+      'حداکثر ده شماره کارت اضافه کنید. شماره را دستی وارد کنید، کارت را اسکن کنید یا کد QR آن را اسکن کنید. هرگز CVV یا رمز را وارد نکنید.';
+
+  @override
+  String get regAddCard => 'افزودن شماره کارت';
+
+  @override
+  String get regCardNumber => 'شماره کارت';
+
+  @override
+  String get regCardScanCamera => 'اسکن کارت';
+
+  @override
+  String get regCardScanQr => 'اسکن کد QR';
+
+  @override
+  String get regCardScanGallery => 'انتخاب از گالری';
+
+  @override
+  String get regCardCandidatesTitle => 'انتخاب شماره کارت';
+
+  @override
+  String get regCardCandidatesHelp =>
+      'اسکن ممکن است متن‌های دیگر را هم بخواند. شمارهٔ مورد نظر را انتخاب کنید یا دستی اصلاح کنید.';
+
+  @override
+  String get regCardCandidateVerified => 'طول و رقم کنترلی درست است';
+
+  @override
+  String get regCardCandidateUnverified => 'نیاز به بررسی دارد';
+
+  @override
+  String get regCardManualEntry => 'ورود دستی';
+
+  @override
+  String get regCardNoneFound => 'شماره کارتی پیدا نشد. آن را دستی وارد کنید.';
+
+  @override
+  String get regCardQrUnknown => 'این قالب کد QR پشتیبانی نمی‌شود.';
+
+  @override
+  String get regCardQrNothing => 'در این کد QR شماره کارتی پیدا نشد.';
+
+  @override
+  String get regCardLimit => 'حداکثر ده شماره کارت می‌توانید ذخیره کنید.';
+
+  @override
+  String get regCardInvalid =>
+      'شماره کارت نیاز به بررسی دارد. رقم‌ها را کنترل کنید.';
+
+  @override
+  String get regCardConsent =>
+      'با ذخیرهٔ این شماره‌های کارت روی این دستگاه رمزنگاری‌شده موافقم.';
+
+  @override
+  String get regTorch => 'چراغ';
+
+  @override
+  String get regCapture => 'گرفتن عکس';
+
+  @override
+  String get regCameraStarting => 'در حال روشن کردن دوربین…';
+
+  @override
+  String get regCameraError => 'دوربین در دسترس نیست.';
+
+  @override
+  String get regScanFrameHint => 'کارت را داخل کادر قرار دهید';
+
+  @override
+  String get regScanQrHint => 'کد QR را داخل کادر قرار دهید';
+
+  @override
+  String get regStepFace => 'بررسی چهره';
+
+  @override
+  String get regFaceIntro =>
+      'ابتدا چالش زنده‌بودن را کامل کنید. سپس برنامه چهرهٔ زندهٔ شما را با چهرهٔ مدرک هویتی مقایسه می‌کند.';
+
+  @override
+  String get regFaceConsent =>
+      'با بررسی زنده‌بودن و مقایسهٔ چهره روی این دستگاه موافقم.';
+
+  @override
+  String get regStartFace => 'شروع بررسی زنده‌بودن';
+
+  @override
+  String get regFaceLivenessTitle => 'بررسی زنده‌بودن';
+
+  @override
+  String get regFaceLivenessHint =>
+      'چهره‌تان را داخل کادر نگه دارید و مراحل را انجام دهید.';
+
+  @override
+  String get regFaceStatusNoFace => 'چهره‌ای پیدا نشد. به دوربین نگاه کنید.';
+
+  @override
+  String get regFaceStatusMultiple => 'بیش از یک چهره دیده می‌شود.';
+
+  @override
+  String get regFaceStatusTooFar => 'نزدیک‌تر شوید.';
+
+  @override
+  String get regFaceStatusTooClose => 'کمی عقب بروید.';
+
+  @override
+  String get regFaceStatusNotCentered => 'چهره را در مرکز کادر قرار دهید.';
+
+  @override
+  String get regFaceStatusLowLight => 'نور کافی نیست.';
+
+  @override
+  String get regFaceStatusOverExposed => 'تصویر بیش از حد روشن است.';
+
+  @override
+  String get regFaceStatusBlurry => 'تصویر تار است. گوشی را ثابت نگه دارید.';
+
+  @override
+  String get regFaceStatusFake =>
+      'تلاش برای جعل تشخیص داده شد. از چهرهٔ واقعی استفاده کنید.';
+
+  @override
+  String get regFaceStatusReady => 'آماده. دستور بعدی را انجام دهید.';
+
+  @override
+  String get regFaceStatusInProgress => 'در حال انجام چالش…';
+
+  @override
+  String get regFaceStatusCompleted => 'بررسی زنده‌بودن موفق شد.';
+
+  @override
+  String get regFaceStatusFailed => 'بررسی زنده‌بودن ناموفق بود.';
+
+  @override
+  String get regFaceActionBlink => 'پلک بزنید';
+
+  @override
+  String get regFaceActionTurnLeft => 'آرام سرتان را به چپ بچرخانید';
+
+  @override
+  String get regFaceActionTurnRight => 'آرام سرتان را به راست بچرخانید';
+
+  @override
+  String get regFaceActionLookUp => 'به بالا نگاه کنید';
+
+  @override
+  String get regFaceActionLookDown => 'به پایین نگاه کنید';
+
+  @override
+  String get regFaceActionSmile => 'طبیعی لبخند بزنید';
+
+  @override
+  String get regFaceActionOpenMouth => 'دهانتان را باز کنید';
+
+  @override
+  String get regFaceProgressLabel => 'پیشرفت';
+
+  @override
+  String get regFaceLivenessFailed => 'زنده‌بودن تأیید نشد. دوباره تلاش کنید.';
+
+  @override
+  String get regFaceRetry => 'تلاش دوباره';
+
+  @override
+  String get regFaceCheckTitle => 'مقایسهٔ چهره';
+
+  @override
+  String get regFaceChecking => 'در حال مقایسهٔ چهره با مدرک…';
+
+  @override
+  String get regFaceMatchOk => 'چهره با مدرک هویتی مطابقت دارد.';
+
+  @override
+  String get regFaceReview =>
+      'نتیجه نزدیک آستانه است. بررسی دوباره یا بررسی انسانی لازم است.';
+
+  @override
+  String get regFaceNoMatch => 'چهره با مدرک هویتی مطابقت ندارد.';
+
+  @override
+  String get regFaceNoFaceLive =>
+      'در تصویر زنده چهره‌ای پیدا نشد. دوباره تلاش کنید.';
+
+  @override
+  String get regFaceNoFaceDocument => 'در تصویر مدرک هویتی چهره‌ای پیدا نشد.';
+
+  @override
+  String get regFaceError => 'مقایسهٔ چهره ناموفق بود.';
+
+  @override
+  String get regFaceModelTitle => 'دانلود مدل چهره';
+
+  @override
+  String get regFaceModelBody =>
+      'مدل تطبیق چهره (حدود ۱۲۵ مگابایت) داخل برنامه نیست. یک بار آن را دانلود کنید تا مقایسه روی همین دستگاه انجام شود.';
+
+  @override
+  String get regFaceModelDownload => 'دانلود مدل چهره';
+
+  @override
+  String get regFaceModelDownloading => 'در حال دانلود مدل چهره…';
+
+  @override
+  String get regFaceModelFailed => 'دانلود مدل چهره ناموفق بود.';
+
+  @override
+  String get regFacePassed => 'چهره تأیید شد';
+
+  @override
+  String get regFaceFailed => 'چهره تأیید نشد';
+
+  @override
+  String get regStepReview => 'بازبینی و پایان';
+
+  @override
+  String get regReviewTitle => 'اطلاعات خود را بررسی کنید';
+
+  @override
+  String get regReviewCountry => 'کشور';
+
+  @override
+  String get regReviewName => 'نام';
+
+  @override
+  String get regReviewPhone => 'تلفن';
+
+  @override
+  String get regReviewCards => 'کارت‌ها';
+
+  @override
+  String get regReviewFace => 'چهره';
+
+  @override
+  String get regReviewSecret => 'رمز ورود';
+
+  @override
+  String get regSecretLabel =>
+      'یک رمز ورود انتخاب کنید (به‌صورت امن ذخیره می‌شود)';
+
+  @override
+  String get regConsentFinal =>
+      'تأیید می‌کنم اطلاعات درست است و با ذخیرهٔ آن روی این دستگاه رمزنگاری‌شده موافقم.';
+
+  @override
+  String get regSubmit => 'تکمیل ثبت‌نام';
+
+  @override
+  String get regSubmitting => 'در حال ذخیره…';
+
+  @override
+  String get regSubmitError => 'ثبت‌نام ذخیره نشد. دوباره تلاش کنید.';
+
+  @override
+  String get regMissingFields => 'ابتدا فیلدهای لازم را کامل کنید.';
 }

@@ -15,3 +15,16 @@ Both models are int8 ONNX exports with encoder and decoder-with-KV-cache. The to
 
 MADLAD-400 3B (Apache-2.0) is not included in this build: its int8 export exceeds the 2 GB
 per-file release limit, and this build environment could not verify it on a device.
+
+
+## Face matching model
+
+| App model | Base model | License | Distribution |
+|---|---|---|---|
+| AuraFace float16 (`auraface`) | https://huggingface.co/fal/AuraFace-v1 | Apache-2.0 | GitHub Release `model-v2` (backup: Google Drive link in the phase 1 prompt) |
+
+`auraface_float16.tflite` is not stored in the app bundle. The app downloads it on the first
+face check and verifies the size (130,432,000 bytes) and SHA-256
+(`a02652542e75322f3869f067f2f12cc97c12939c85b63490b84dd19d5d552068`) from
+`assets/models/model_manifest.json`. The original ONNX model is a reference only and is not
+used in the app.
