@@ -370,8 +370,8 @@ impl TranslationEngine {
             )
         };
 
-        // Nola-style: feed the full generated sequence to the (first) decoder each step.
-        // This avoids KV-cache shape/order bugs in the decoder_with_past graph.
+        // Nola-style: feed the full generated sequence to the decoder each step.
+        // No KV-cache is used, so no decoder_with_past graph is loaded.
         let mut generated: Vec<i64> = vec![0]; // decoder_start_token_id
         for _step in 0..MAX_OUTPUT_TOKENS {
             let inputs: Vec<(String, SessionInputValue)> = vec![
