@@ -1,3 +1,4 @@
+import 'package:gatewan/core/map/forward_geocoder.dart';
 import 'package:geolocator/geolocator.dart' hide Position;
 import 'package:geonames_offline/geonames_offline.dart';
 import 'package:maplibre/maplibre.dart';
@@ -19,12 +20,21 @@ class _MapPageState extends State<MapPage> {
   bool _locating = false;
   String? _locationError;
   final _geocoder = GeonamesReverseGeocoder.cities15000();
+  final _forward = ForwardGeocoder();
+  final _searchController = TextEditingController();
+  List<ForwardGeocodeMatch> _searchResults = const [];
 
   @override
   void initState() {
     super.initState();
     _selected = widget.initial ?? Position(0, 0);
     _resolvePlace();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   void _resolvePlace() {
@@ -41,6 +51,22 @@ class _MapPageState extends State<MapPage> {
       _placeName =
           '${p.name}, ${p.admin1Name ?? ''}, ${p.countryName}'.replaceAll(', ,', ',');
     });
+  }
+
+  void _runSearch(String value) {
+    final results = _forward.search(value);
+    setState(() {
+      _searchResults = results;
+    });
+  }
+
+  void _selectSearchResult(ForwardGeocodeMatch match) {
+    setState(() {
+      _selected = Position(match.place.longitude, match.place.latitude);
+      _searchResults = const [];
+      _searchController.clear();
+    });
+    _resolvePlace();
   }
 
   Future<void> _useCurrentLocation() async {
@@ -97,6 +123,47 @@ class _MapPageState extends State<MapPage> {
       ),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            child: TextField(
+              controller: _searchController,
+              textInputAction: TextInputAction.search,
+              decoration: const InputDecoration(
+                hintText: 'Search place',
+                prefixIcon: Icon(Icons.search_rounded),
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              onChanged: _runSearch,
+            ),
+          ),
+          if (_searchResults.isNotEmpty)
+            Container(
+              constraints: const BoxConstraints(maxHeight: 180),
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: _searchResults.length,
+                itemBuilder: (context, index) {
+                  final match = _searchResults[index];
+                  return ListTile(
+                    dense: true,
+                    title: Text(match.place.name),
+                    subtitle: Text(
+                      '${match.place.admin1Name ?? ''}, ${match.place.countryName}'
+                          .replaceAll(', ', ', ')
+                          .trim(),
+                    ),
+                    onTap: () => _selectSearchResult(match),
+                  );
+                },
+              ),
+            ),
           Expanded(
             child: MapLibreMap(
               options: MapOptions(

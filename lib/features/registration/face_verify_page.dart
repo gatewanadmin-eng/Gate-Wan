@@ -1,10 +1,14 @@
+import 'dart:io';
 import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:gatewan/core/face/face_model_installer.dart';
 import 'package:gatewan/core/face/face_threshold_config.dart';
 import 'package:gatewan/core/face/face_verification.dart';
 import 'package:gatewan/core/i18n/app_text.dart';
 import 'package:gatewan/core/i18n/generated/app_localizations.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:gatewan/features/registration/registration_style.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -120,6 +124,35 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
       });
     } finally {
       await service.dispose();
+    }
+  }
+
+  Future<void> _saveScore(double score, {required bool genuine}) async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final folder = Directory('${dir.path}/face_scores');
+      if (!folder.existsSync()) folder.createSync(recursive: true);
+      final file = File(
+        '${folder.path}/${genuine ? 'genuine' : 'impostor'}_scores.txt',
+      );
+      await file.writeAsString(
+        '${score.toStringAsFixed(6)}\n',
+        mode: FileMode.append,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'ذخیره شد: ${file.path}',
+            textDirection: TextDirection.ltr,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('خطا: $e')),
+      );
     }
   }
 
@@ -313,6 +346,26 @@ class _FaceVerifyPageState extends State<FaceVerifyPage> {
                 style: const TextStyle(color: regTextMuted, fontSize: 12),
               ),
               const SizedBox(height: 4),
+            ],
+            if (kDebugMode && result.score != null) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _saveScore(result.score!, genuine: true),
+                      child: const Text('ذخیره genuine'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _saveScore(result.score!, genuine: false),
+                      child: const Text('ذخیره impostor'),
+                    ),
+                  ),
+                ],
+              ),
             ],
             const SizedBox(height: 20),
             SizedBox(
