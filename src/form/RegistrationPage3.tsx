@@ -82,10 +82,24 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     const q = (navigator as unknown as { permissions?: { query?: (d: { name: string }) => Promise<{ state: string }> } }).permissions;
     if (q?.query) {
       q.query({ name: 'camera' })
-        .then((r) => setCameraPermission(r.state as 'granted' | 'denied' | 'prompt'))
-        .catch(() => setCameraPermission('prompt'));
+        .then((r) => {
+          const state = r.state as 'granted' | 'denied' | 'prompt';
+          void Promise.resolve().then(() => {
+            setCameraPermission(state);
+            if (state !== 'denied') void startCamera();
+          });
+        })
+        .catch(() => {
+          void Promise.resolve().then(() => {
+            setCameraPermission('prompt');
+            void startCamera();
+          });
+        });
     } else {
-      void Promise.resolve().then(() => setCameraPermission('prompt'));
+      void Promise.resolve().then(() => {
+        setCameraPermission('prompt');
+        void startCamera();
+      });
     }
   }, []);
 
@@ -238,7 +252,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
             </button>
             {downloading && downloadProgress ? (
               <p className="gw-hint" role="status">
-                {downloadProgress.file} — {Math.round(downloadProgress.percent)}% ({Math.round(downloadProgress.downloaded / 1024)}KB / {Math.round(downloadProgress.total / 1024)}KB)
+                {downloadProgress.file} — {downloadProgress.percent.toFixed(1)}% ({(downloadProgress.downloaded / 1024).toFixed(1)} KB / {(downloadProgress.total / 1024).toFixed(1)} KB)
               </p>
             ) : null}
           </div>
@@ -253,7 +267,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
           {cameraError ? <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p> : null}
           <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', maxWidth: 320, borderRadius: 8 }} />
           {!cameraOn && cameraPermission !== 'denied' ? (
-            <button type="button" className="gw-btn" onClick={startCamera}>{t('form.page3.capture')}</button>
+            <button type="button" className="gw-btn" onClick={startCamera}>{t('form.page3.startCamera')}</button>
           ) : null}
         </div>
 

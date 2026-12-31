@@ -44,26 +44,10 @@ export default function RegistrationWizard({ onBack }: Props) {
       .then((d) => {
         if (d) {
           setDraft(d);
-          // Resume at the first incomplete page.
+          // Always start at page 1 when re-entering. Fields stay prefilled,
+          // so the user can move forward/back freely through completed pages.
           if (d.page9?.photoDataUrl) {
             onBack();
-            return;
-          }
-          if (d.page7?.mnemonic) {
-            if (d.page8?.answers?.length) setPage(9);
-            else setPage(8);
-            return;
-          }
-          if (d.page4?.entries?.length) {
-            setPage(7);
-            return;
-          }
-          if (d.page2?.documents?.length || d.page2?.firstName) {
-            setPage(3);
-            return;
-          }
-          if (d.page1?.country) {
-            setPage(2);
             return;
           }
           setPage(1);
@@ -140,7 +124,7 @@ export default function RegistrationWizard({ onBack }: Props) {
         <RegistrationPage4
           initialValue={draft.page4}
           countryIso2={draft.page1.country}
-          onBack={() => setPage(2)}
+          onBack={() => setPage(3)}
           onNext={(form: Page4Form) => {
             setDraft((prev) => ({ ...prev, page4: form }));
             setPage(7);

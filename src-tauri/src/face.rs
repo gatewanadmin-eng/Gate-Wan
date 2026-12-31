@@ -33,7 +33,14 @@ fn models_dir(app: &AppHandle) -> Result<PathBuf, String> {
 #[tauri::command]
 pub fn face_models_present(app: AppHandle) -> bool {
     match models_dir(&app) {
-        Ok(dir) => MODELS.iter().all(|(name, _)| dir.join(name).exists()),
+        Ok(dir) => MODELS.iter().all(|(name, sha)| {
+            let path = dir.join(name);
+            if !path.exists() { return false; }
+            match fs::read(&path) {
+                Ok(bytes) => sha256_hex(&bytes) == *sha,
+                Err(_) => false,
+            }
+        }),
         Err(_) => false,
     }
 }
