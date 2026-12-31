@@ -9,7 +9,7 @@ import {
   EMPTY_PAGE8,
   EMPTY_PAGE9,
 } from './validation';
-import { saveDraft, type RegistrationDraft } from './draft';
+import { loadDraft, saveDraft, type RegistrationDraft } from './draft';
 
 const RegistrationPage1 = lazy(() => import('./RegistrationPage1'));
 const RegistrationPage2 = lazy(() => import('./RegistrationPage2'));
@@ -37,10 +37,47 @@ export default function RegistrationWizard({ onBack }: Props) {
     page9: EMPTY_PAGE9,
   });
   const [page7Notice, setPage7Notice] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    void loadDraft()
+      .then((d) => {
+        if (d) {
+          setDraft(d);
+          // Resume at the first incomplete page.
+          if (d.page9?.photoDataUrl) {
+            onBack();
+            return;
+          }
+          if (d.page7?.mnemonic) {
+            if (d.page8?.answers?.length) setPage(9);
+            else setPage(8);
+            return;
+          }
+          if (d.page4?.entries?.length) {
+            setPage(7);
+            return;
+          }
+          if (d.page2?.documents?.length || d.page2?.firstName) {
+            setPage(3);
+            return;
+          }
+          if (d.page1?.country) {
+            setPage(2);
+            return;
+          }
+          setPage(1);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => setLoaded(true));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!loaded) return;
     void saveDraft(draft).catch(() => undefined);
-  }, [draft]);
+  }, [draft, loaded]);
 
   const fallback = (
     <main className="gw-main">

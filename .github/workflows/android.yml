@@ -56,6 +56,24 @@ jobs:
       - name: Create Android project
         run: npx tauri android init --ci
 
+      - name: Add camera permission to Android manifest
+        run: |
+          MANIFEST="src-tauri/gen/android/app/src/main/AndroidManifest.xml"
+          if [ -f "${MANIFEST}" ]; then
+            if ! grep -q 'android.permission.CAMERA' "${MANIFEST}"; then
+              python3 - "${MANIFEST}" <<'PY'
+              import sys
+              p = sys.argv[1]
+              s = open(p).read()
+              perm = '    <uses-permission android:name="android.permission.CAMERA" />\n'
+              if '<application' in s:
+                  s = s.replace('<application', perm + '<application', 1)
+              open(p, 'w').write(s)
+              print('Camera permission added')
+              PY
+            fi
+          fi
+
       - name: Generate app icons from brand logo
         run: npx tauri icon assets/brand/app-icon.json
 

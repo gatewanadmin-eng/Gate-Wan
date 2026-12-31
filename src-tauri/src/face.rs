@@ -4,6 +4,7 @@ use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::PathBuf;
 use tauri::AppHandle;
+use tauri::Emitter;
 use tauri::Manager;
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -40,24 +41,64 @@ pub fn face_models_present(app: AppHandle) -> bool {
 #[tauri::command]
 pub fn download_face_models(app: AppHandle) -> Result<(), String> {
     let dir = models_dir(&app)?;
-    for (name, sha) in MODELS {
+    let total_files = MODELS.len() as u64;
+    for (idx, (name, sha)) in MODELS.iter().enumerate() {
         let path = dir.join(name);
         if path.exists() {
             let bytes = fs::read(&path).map_err(|e| e.to_string())?;
             if sha256_hex(&bytes) == *sha {
+                let _ = app.emit("face-model-progress", serde_json::json!({
+                    "file": name,
+                    "fileIndex": idx,
+                    "totalFiles": total_files,
+                    "downloaded": bytes.len() as u64,
+                    "total": bytes.len() as u64,
+                    "percent": 100.0,
+                    "done": true,
+                    "hashOk": true
+                }));
                 continue;
             }
         }
         let url = format!("{}{}", MODEL_BASE, name);
         let resp = ureq::get(&url).call().map_err(|e| e.to_string())?;
+        let total = resp.body().content_length().unwrap_or(0);
         let mut reader = resp.into_body().into_reader();
         let mut buf = Vec::new();
         use std::io::Read;
-        reader.read_to_end(&mut buf).map_err(|e| e.to_string())?;
+        let mut chunk = vec![0u8; 65536];
+        let mut downloaded: u64 = 0;
+        loop {
+            let n = reader.read(&mut chunk).map_err(|e| e.to_string())?;
+            if n == 0 { break; }
+            buf.extend_from_slice(&chunk[..n]);
+            downloaded += n as u64;
+            let percent = if total > 0 { (downloaded as f64 / total as f64) * 100.0 } else { 0.0 };
+            let _ = app.emit("face-model-progress", serde_json::json!({
+                "file": name,
+                "fileIndex": idx,
+                "totalFiles": total_files,
+                "downloaded": downloaded,
+                "total": total,
+                "percent": percent,
+                "done": false,
+                "hashOk": false
+            }));
+        }
         if sha256_hex(&buf) != *sha {
             return Err(format!("SHA-256 mismatch for {}", name));
         }
         fs::write(&path, &buf).map_err(|e| e.to_string())?;
+        let _ = app.emit("face-model-progress", serde_json::json!({
+            "file": name,
+            "fileIndex": idx,
+            "totalFiles": total_files,
+            "downloaded": downloaded,
+            "total": total,
+            "percent": 100.0,
+            "done": true,
+            "hashOk": true
+        }));
     }
     Ok(())
 }

@@ -27,6 +27,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const streamRef = useRef<MediaStream | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
   const [cameraError, setCameraError] = useState(false);
+  const [cameraPermission, setCameraPermission] = useState<'unknown' | 'granted' | 'denied' | 'prompt'>('unknown');
   const [challenges] = useState<Challenge[]>(() => {
     const shuffled = [...CHALLENGES].sort(() => Math.random() - 0.5);
     return shuffled.slice(0, 3);
@@ -37,6 +38,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const [message, setMessage] = useState<string | null>(null);
   const [modelsPresent, setModelsPresent] = useState<boolean | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<{ file: string; percent: number; downloaded: number; total: number } | null>(null);
   const [lockoutUntil, setLockoutUntil] = useState<number>(() => {
     try {
       return Number(localStorage.getItem(LOCKOUT_KEY) ?? '0');
@@ -54,8 +56,10 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
       streamRef.current = stream;
       if (videoRef.current) videoRef.current.srcObject = stream;
       setCameraOn(true);
+      setCameraPermission('granted');
     } catch {
       setCameraError(true);
+      setCameraPermission('denied');
     }
   };
 
@@ -75,6 +79,14 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
 
   useEffect(() => {
     void Promise.resolve().then(() => checkModels());
+    const q = (navigator as unknown as { permissions?: { query?: (d: { name: string }) => Promise<{ state: string }> } }).permissions;
+    if (q?.query) {
+      q.query({ name: 'camera' })
+        .then((r) => setCameraPermission(r.state as 'granted' | 'denied' | 'prompt'))
+        .catch(() => setCameraPermission('prompt'));
+    } else {
+      void Promise.resolve().then(() => setCameraPermission('prompt'));
+    }
   }, []);
 
   const capture = () => {
@@ -96,6 +108,19 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     const invoke = tauri();
     if (!invoke) return;
     setDownloading(true);
+    setDownloadProgress(null);
+    const tauriObj = (window as unknown as { __TAURI__?: { event?: { listen?: unknown } } }).__TAURI__;
+    const listen = tauriObj?.event?.listen;
+    let unlisten: (() => void) | null = null;
+    if (typeof listen === 'function') {
+      unlisten = (await (listen as (event: string, cb: (e: { payload: unknown }) => void) => Promise<() => void>)('face-model-progress', (e) => {
+        const p = e.payload as { file: string; percent: number; downloaded: number; total: number; done: boolean; hashOk: boolean };
+        setDownloadProgress({ file: p.file, percent: p.percent, downloaded: p.downloaded, total: p.total });
+        if (p.done && p.hashOk) {
+          // keep last
+        }
+      })) as () => void;
+    }
     try {
       await invoke('download_face_models');
       setModelsPresent(true);
@@ -103,6 +128,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
       setMessage(String(e));
     } finally {
       setDownloading(false);
+      if (unlisten) unlisten();
     }
   };
 
@@ -210,15 +236,23 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
             <button type="button" className="gw-btn gw-btn-primary" onClick={downloadModels} disabled={downloading}>
               {downloading ? t('form.page3.downloading') : t('form.page3.download')}
             </button>
+            {downloading && downloadProgress ? (
+              <p className="gw-hint" role="status">
+                {downloadProgress.file} — {Math.round(downloadProgress.percent)}% ({Math.round(downloadProgress.downloaded / 1024)}KB / {Math.round(downloadProgress.total / 1024)}KB)
+              </p>
+            ) : null}
           </div>
         ) : null}
 
         {locked ? <p className="gw-error" role="alert">{t('form.page3.lockout')}</p> : null}
 
         <div className="gw-field">
+          {cameraPermission === 'denied' ? (
+            <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p>
+          ) : null}
           {cameraError ? <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p> : null}
           <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', maxWidth: 320, borderRadius: 8 }} />
-          {!cameraOn ? (
+          {!cameraOn && cameraPermission !== 'denied' ? (
             <button type="button" className="gw-btn" onClick={startCamera}>{t('form.page3.capture')}</button>
           ) : null}
         </div>
