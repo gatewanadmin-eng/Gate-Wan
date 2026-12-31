@@ -101,6 +101,8 @@ button {
   width: min(920px, 100%);
   margin: 0 auto;
   padding: clamp(20px, 5vw, 56px) clamp(14px, 4vw, 28px);
+  /* Keep the end of the page clear of the Android navigation bar and gesture area. */
+  padding-bottom: calc(clamp(20px, 5vw, 56px) + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: clamp(14px, 3vw, 22px);
@@ -378,6 +380,7 @@ button {
     max-height: 85vh;
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   }
 }
 
