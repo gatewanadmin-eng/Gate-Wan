@@ -56,6 +56,9 @@ jobs:
       - name: Create Android project
         run: npx tauri android init --ci
 
+      - name: Generate app icons from brand logo
+        run: npx tauri icon assets/brand/app-icon.json
+
       - name: Add release signing to Gradle config
         run: |
           python3 - <<'PY'
