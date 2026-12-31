@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/messages';
 import {
@@ -14,11 +14,8 @@ import {
   formatGregorianInput,
   formatJalaliInput,
   gregorianToJalali,
-  jalaliDaysInMonth,
-  jalaliMonthName,
   jalaliToGregorian,
   parseGregorianInput,
-  persianWeekdayOffset,
 } from './date';
 
 const TOTAL_PAGES = 9;
@@ -103,76 +100,8 @@ export default function RegistrationPage2({ onBack, onNext, initialValue }: Prop
   const [solarText, setSolarText] = useState(
     initialValue?.birthDate ? gregorianToJalali(initialValue.birthDate) ?? '' : '',
   );
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [calendarTab, setCalendarTab] = useState<'gregorian' | 'solar'>('gregorian');
-  const [viewYear, setViewYear] = useState(() => new Date().getUTCFullYear());
-  const [viewMonth, setViewMonth] = useState(() => new Date().getUTCMonth() + 1);
 
   const under18 = isUnder18(form.birthDate);
-
-  const weekdayLabels = (() => {
-    const formatter = new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'short' });
-    const base = new Date(Date.UTC(2023, 0, 1));
-    return Array.from({ length: 7 }, (_, index) =>
-      formatter.format(new Date(base.getTime() + index * 86400000)),
-    );
-  })();
-
-  const openCalendar = (tab: 'gregorian' | 'solar') => {
-    setCalendarTab(tab);
-    if (form.birthDate) {
-      if (tab === 'gregorian') {
-        const birthParts = form.birthDate.split('-').map(Number);
-        setViewYear(birthParts[0] ?? new Date().getUTCFullYear());
-        setViewMonth(birthParts[1] ?? 1);
-      } else {
-        const jalali = gregorianToJalali(form.birthDate);
-        if (jalali) {
-          const jalaliParts = jalali.split('/').map(Number);
-          setViewYear(jalaliParts[0] ?? new Date().getUTCFullYear());
-          setViewMonth(jalaliParts[1] ?? 1);
-        }
-      }
-    } else {
-      const now = new Date();
-      if (tab === 'gregorian') {
-        setViewYear(now.getUTCFullYear());
-        setViewMonth(now.getUTCMonth() + 1);
-      } else {
-        const jalali = gregorianToJalali(now.toISOString().slice(0, 10));
-        if (jalali) {
-          const jalaliParts = jalali.split('/').map(Number);
-          setViewYear(jalaliParts[0] ?? new Date().getUTCFullYear());
-          setViewMonth(jalaliParts[1] ?? 1);
-        }
-      }
-    }
-    setCalendarOpen(true);
-  };
-
-  const shiftCalendarMonth = (delta: number) => {
-    setViewMonth((previousMonth) => {
-      let month = previousMonth + delta;
-      let year = viewYear;
-      while (month > 12) {
-        month -= 12;
-        year += 1;
-      }
-      while (month < 1) {
-        month += 12;
-        year -= 1;
-      }
-      setViewYear(year);
-      return month;
-    });
-  };
-
-  const applyGregorianDate = (iso: string) => {
-    setGregorianText(iso);
-    const jalali = gregorianToJalali(iso);
-    if (jalali) setSolarText(jalali);
-    setField('birthDate', iso);
-  };
 
   const pageLabel = formatMessage(t('form.page'), {
     n: (2).toLocaleString(locale),
@@ -391,14 +320,6 @@ export default function RegistrationPage2({ onBack, onNext, initialValue }: Prop
                 }}
               />
             </div>
-            <button
-              type="button"
-              className="gw-btn gw-date-calendar-button"
-              onClick={() => openCalendar('gregorian')}
-              aria-label={t('form.page2.birthDate.calendar')}
-            >
-              📅
-            </button>
           </div>
           {errorFor('birthDate') ? <p className="gw-error" role="alert">{errorFor('birthDate')}</p> : null}
           {under18 ? <p className="gw-hint">{t('form.page2.under18')}</p> : null}
@@ -482,140 +403,6 @@ export default function RegistrationPage2({ onBack, onNext, initialValue }: Prop
           </div>
         ) : null}
 
-        {calendarOpen ? (
-          <div className="gw-modal-backdrop" role="dialog" aria-modal="true">
-            <div className="gw-modal">
-              <div className="gw-modal-head">
-                <h2>{t('form.page2.birthDate.calendar')}</h2>
-                <button type="button" className="gw-icon-btn" onClick={() => setCalendarOpen(false)} aria-label={t('language.close')}>
-                  ×
-                </button>
-              </div>
-              <div className="gw-segmented" role="tablist">
-                <button
-                  type="button"
-                  className={`gw-chip ${calendarTab === 'gregorian' ? 'is-active' : ''}`}
-                  onClick={() => {
-                    if (calendarTab !== 'gregorian') {
-                      const iso = jalaliToGregorian(`${viewYear}/${String(viewMonth).padStart(2, '0')}/01`);
-                      if (iso) {
-                        const parts = iso.split('-').map(Number);
-                        setViewYear(parts[0] ?? viewYear);
-                        setViewMonth(parts[1] ?? viewMonth);
-                      }
-                    }
-                    setCalendarTab('gregorian');
-                  }}
-                >
-                  {t('form.page2.birthDate.gregorian')}
-                </button>
-                <button
-                  type="button"
-                  className={`gw-chip ${calendarTab === 'solar' ? 'is-active' : ''}`}
-                  onClick={() => {
-                    if (calendarTab !== 'solar') {
-                      const iso = `${viewYear}-${String(viewMonth).padStart(2, '0')}-01`;
-                      const jalali = gregorianToJalali(iso);
-                      if (jalali) {
-                        const parts = jalali.split('/').map(Number);
-                        setViewYear(parts[0] ?? viewYear);
-                        setViewMonth(parts[1] ?? viewMonth);
-                      }
-                    }
-                    setCalendarTab('solar');
-                  }}
-                >
-                  {t('form.page2.birthDate.solar')}
-                </button>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                <button type="button" className="gw-btn" onClick={() => shiftCalendarMonth(-1)} aria-label="previous month">
-                  ‹
-                </button>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <select
-                    className="gw-input"
-                    value={viewMonth}
-                    onChange={(event) => setViewMonth(Number(event.target.value))}
-                    aria-label={t('form.page2.birthDate')}
-                  >
-                    {Array.from({ length: 12 }, (_, index) => {
-                      const monthNumber = index + 1;
-                      const label =
-                        calendarTab === 'gregorian'
-                          ? new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR-u-ca-gregory' : 'en-US', {
-                              month: 'long',
-                              timeZone: 'UTC',
-                            }).format(new Date(Date.UTC(2023, index, 1)))
-                          : jalaliMonthName(viewYear, monthNumber, locale);
-                      return (
-                        <option key={monthNumber} value={monthNumber}>
-                          {label}
-                        </option>
-                      );
-                    })}
-                  </select>
-                  <input
-                    className="gw-input"
-                    type="number"
-                    value={viewYear}
-                    onChange={(event) => setViewYear(Number(event.target.value) || viewYear)}
-                    style={{ width: 96 }}
-                    aria-label="year"
-                  />
-                </div>
-                <button type="button" className="gw-btn" onClick={() => shiftCalendarMonth(1)} aria-label="next month">
-                  ›
-                </button>
-              </div>
-              <div className="gw-calendar-grid">
-                {weekdayLabels.map((label) => (
-                  <span key={label} style={{ textAlign: 'center', fontWeight: 700, color: 'var(--gw-text-muted)', fontSize: '0.85rem' }}>
-                    {label}
-                  </span>
-                ))}
-                {(() => {
-                  const offset =
-                    calendarTab === 'gregorian'
-                      ? new Date(Date.UTC(viewYear, viewMonth - 1, 1)).getUTCDay()
-                      : persianWeekdayOffset(viewYear, viewMonth);
-                  const days =
-                    calendarTab === 'gregorian'
-                      ? new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate()
-                      : jalaliDaysInMonth(viewYear, viewMonth);
-                  const cells: ReactNode[] = [];
-                  for (let i = 0; i < offset; i += 1) {
-                    cells.push(<span key={`blank-${i}`} className="gw-calendar-blank" />);
-                  }
-                  for (let day = 1; day <= days; day += 1) {
-                    const solarValue = `${viewYear}/${String(viewMonth).padStart(2, '0')}/${String(day).padStart(2, '0')}`;
-                    const gregorianValue =
-                      calendarTab === 'gregorian'
-                        ? `${viewYear}-${String(viewMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-                        : jalaliToGregorian(solarValue);
-                    const selectedValue = calendarTab === 'gregorian' ? gregorianText : solarText;
-                    const candidateValue = calendarTab === 'gregorian' ? gregorianValue : solarValue;
-                    cells.push(
-                      <button
-                        key={day}
-                        type="button"
-                        className={`gw-calendar-cell ${selectedValue === candidateValue ? 'is-selected' : ''}`}
-                        onClick={() => {
-                          if (gregorianValue) applyGregorianDate(gregorianValue);
-                          if (calendarTab === 'solar') setSolarText(solarValue);
-                          setCalendarOpen(false);
-                        }}
-                      >
-                        {day.toLocaleString(locale)}
-                      </button>,
-                    );
-                  }
-                  return cells;
-                })()}
-              </div>
-            </div>
-          </div>
-        ) : null}
 
         <div className="gw-form-actions">
           {validated ? <p className="gw-notice" role="status">{t('form.page2Valid')}</p> : <span />}
