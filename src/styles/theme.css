@@ -42,26 +42,26 @@
 }
 
 :root[data-theme='dark'] {
-  --gw-bg: #0b111d;
-  --gw-bg-gradient: radial-gradient(120% 90% at 12% 0%, #131d31 0%, transparent 55%),
-    radial-gradient(100% 80% at 100% 100%, #101a2d 0%, transparent 60%), linear-gradient(160deg, #0d1421 0%, #0a101b 100%);
-  --gw-text: #e7ecf5;
-  --gw-text-muted: #9aa6bc;
-  --gw-border: rgba(160, 178, 210, 0.18);
-  --gw-surface: rgba(20, 29, 46, 0.72);
-  --gw-surface-strong: rgba(19, 27, 43, 0.94);
+  --gw-bg: #111318;
+  --gw-bg-gradient: radial-gradient(120% 90% at 12% 0%, #1b1f27 0%, transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, #171a21 0%, transparent 60%), linear-gradient(160deg, #15181e 0%, #0f1116 100%);
+  --gw-text: #e8eaf0;
+  --gw-text-muted: #a0a7b4;
+  --gw-border: rgba(170, 180, 196, 0.18);
+  --gw-surface: rgba(27, 31, 39, 0.8);
+  --gw-surface-strong: rgba(26, 30, 38, 0.96);
   --gw-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
-  --gw-accent: #9fb4d8;
+  --gw-accent: #9db4dc;
   --gw-accent-soft: rgba(126, 150, 190, 0.18);
   --gw-on-accent: #0c1320;
-  --gw-primary-bg: #3a568f;
-  --gw-primary-bg-hover: #44639f;
-  --gw-primary-text: #f4f7fd;
+  --gw-primary-bg: #34558f;
+  --gw-primary-bg-hover: #3e63a3;
+  --gw-primary-text: #f5f7fc;
   --gw-sim-bg: rgba(46, 39, 22, 0.9);
   --gw-sim-border: rgba(196, 170, 110, 0.32);
   --gw-sim-text: #e6d3a3;
   --gw-focus: #a9bde0;
-  --gw-danger: #f2a8a2;
+  --gw-danger: #f0a6a0;
 }
 
 /* Graphics tiers: glass blur costs GPU time. Low tier uses solid glass look without blur. */
