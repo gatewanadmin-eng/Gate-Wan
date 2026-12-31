@@ -35,6 +35,7 @@
   --gw-sim-border: rgba(154, 103, 0, 0.35);
   --gw-sim-text: #6b4300;
   --gw-focus: var(--gw-blue-500);
+  --gw-danger: #b42318;
 }
 
 :root[data-theme='dark'] {
@@ -54,6 +55,7 @@
   --gw-sim-border: rgba(240, 196, 92, 0.4);
   --gw-sim-text: #ffe1a3;
   --gw-focus: var(--gw-blue-300);
+  --gw-danger: #ffb4ab;
 }
 
 /* Graphics tiers: glass blur costs GPU time. Low tier uses solid glass look without blur. */
