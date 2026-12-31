@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Gate Wan - digital services gateway"
 authors = ["Gate Wan"]
 edition = "2021"
-rust-version = "1.77"
+rust-version = "1.85"
 
 [lib]
 name = "gatewan_lib"
@@ -22,6 +22,11 @@ rand = "0.8"
 aws-lc-rs = "1.20"
 bip39 = "2"
 base64 = "0.23"
+ort = { version = "2.0.0-rc.15", features = ["download-binaries"] }
+image = "0.25"
+ndarray = "0.16"
+ureq = { version = "3", features = ["rustls"] }
+sha2 = "0.10"
 
 [profile.release]
 codegen-units = 1

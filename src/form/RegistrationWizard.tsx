@@ -13,6 +13,7 @@ import { saveDraft, type RegistrationDraft } from './draft';
 
 const RegistrationPage1 = lazy(() => import('./RegistrationPage1'));
 const RegistrationPage2 = lazy(() => import('./RegistrationPage2'));
+const RegistrationPage3 = lazy(() => import('./RegistrationPage3'));
 const RegistrationPage4 = lazy(() => import('./RegistrationPage4'));
 const RegistrationPage7 = lazy(() => import('./RegistrationPage7'));
 const RegistrationPage8 = lazy(() => import('./RegistrationPage8'));
@@ -22,7 +23,7 @@ interface Props {
   onBack: () => void;
 }
 
-type Page = 1 | 2 | 4 | 7 | 8 | 9;
+type Page = 1 | 2 | 3 | 4 | 7 | 8 | 9;
 
 export default function RegistrationWizard({ onBack }: Props) {
   const { t } = useI18n();
@@ -73,6 +74,22 @@ export default function RegistrationWizard({ onBack }: Props) {
           onBack={() => setPage(1)}
           onNext={(form: Page2Form) => {
             setDraft((prev) => ({ ...prev, page2: form }));
+            setPage(3);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  const referenceFaceUrl = draft.page2.documents.find((d) => d.isReferenceFace)?.previewUrl ?? null;
+
+  if (page === 3) {
+    return (
+      <Suspense fallback={fallback}>
+        <RegistrationPage3
+          referenceFaceDataUrl={referenceFaceUrl}
+          onBack={() => setPage(2)}
+          onNext={() => {
             setPage(4);
           }}
         />
