@@ -28,19 +28,24 @@
 - `npm run build`: گذشت. خروجی وب ساخته شد و فونت‌ها و لوگو داخل بسته هستند.
 - نسخه وب در مرورگر باز شد: تم روشن/تاریک، تغییر زبان به فارسی، جست‌وجوی زبان، راست‌به‌چپ شدن، نوار آزمایشی و حفظ زبان و تم پس از بارگذاری دوباره دیده شد. دو عکس در `docs/` هست.
 
+### تست‌شده در GitHub Actions (اجرای `17dd8fd`)
+- CI: lint، typecheck، تست TypeScript، build وب و تست Rust گذشتند.
+- **APK امضاشده ساخته شد:** گردش‌کار «Android APK (arm64-v8a)» (run `52949238002`) در مرحله ساخت، مرحله `apksigner verify` و بارگذاری Artifact موفق بود. فایل: `gatewan-android-arm64` (حدود ۳ مگابایت).
+- آیکون‌ها اصلاح شدند از RGB به RGBA (Tauri آیکون RGBA لازم دارد)؛ علت شکست اول همین بود.
+
 ### تست‌نشده و دلیل
-- **APK اندروید ساخته نشد.** این محیط Rust، Java و Android SDK/NDK ندارد. فقط گردش‌کار آماده است.
-- **Rust و Tauri کامپایل نشد.** Rust در این محیط نصب نیست. تست Rust هم فعلاً تستی ندارد.
-- **روی گوشی اندروید اجرا نشد.**
-- GitHub Pages و Actions اجرا نشدند، چون تغییرات commit و push نشده‌اند.
+- **روی گوشی اندروید نصب و اجرا نشد.**
+- **GitHub Pages فعال نشد.** گردش‌کار Pages در مرحله configure-pages خطای «Not Found» داد، چون Pages در تنظیمات مخزن هنوز فعال نیست. مالک باید در `Settings → Pages` گزینه Source را روی «GitHub Actions» بگذارد.
 - صفحه‌های ثبت‌نام، رمزنگاری، چهره، نقشه، کارت بانکی و بقیه مرحله‌ها (طبق بخش ۱۳) ساخته نشدند.
 
-### کار لازم مالک برای APK
-**مهم:** مالک این سه Secret را از GitHub حذف کرده است. بدون این سه Secret، GitHub نمی‌تواند APK را امضا کند و گردش‌کار در مرحله «Write signing config» با پیام واضح متوقف می‌شود. تا وقتی این سه Secret را برنگردانی، APK امضاشده ساخته نمی‌شود.
+### کار لازم مالک
+- سه Secret امضا در GitHub ساخته شد و APK امضاشده با موفقیت ساخته شد.
+- برای فعال شدن نسخه وب آزمایشی: در GitHub برو به `Settings → Pages` و در بخش Build and deployment، گزینه Source را روی «GitHub Actions» بگذار.
+- APK را از تب Actions، اجرای «Android APK (arm64-v8a)»، بخش Artifacts دانلود کن و روی گوشی نصب کن. این نصب هنوز تست نشده است.
 
-کلید امضا و رمز آن هنوز در پوشه `secrets/` همین پروژه هستند (در git نیستند): `secrets/android-upload.p12`، `secrets/android-keystore.base64` و `secrets/README.txt`. همان کلید قبلی را نگه دار تا به‌روزرسانی‌های بعدی روی نسخه نصب‌شده قبلی نصب شوند.
+کلید امضا و رمز آن در پوشه `secrets/` همین پروژه هستند (در git نیستند): `secrets/android-upload.p12`، `secrets/android-keystore.base64` و `secrets/README.txt`. همان کلید قبلی را نگه دار تا به‌روزرسانی‌های بعدی روی نسخه نصب‌شده قبلی نصب شوند.
 
-یک بار در GitHub این سه Secret را در `Settings → Secrets and variables → Actions` بساز (repo: `gatewanadmin-eng/Gate-Wan`):
+این سه Secret در `Settings → Secrets and variables → Actions` ساخته شده‌اند:
 1. `ANDROID_KEYSTORE_BASE64`: کل محتوای فایل `secrets/android-keystore.base64`.
 2. `ANDROID_KEY_ALIAS`: `gatewan`
 3. `ANDROID_KEY_PASSWORD`: رمزی که در فایل `secrets/README.txt` هست.
