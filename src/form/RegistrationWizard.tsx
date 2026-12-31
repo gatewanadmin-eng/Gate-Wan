@@ -1,25 +1,39 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
-import type { Page1Form, Page2Form } from './validation';
-import { EMPTY_PAGE2, EMPTY_PAGE4 } from './validation';
-import { EMPTY_PAGE1 } from './validation';
+import type { Page1Form, Page2Form, Page4Form, Page7Form, Page8Form, Page9Form } from './validation';
+import {
+  EMPTY_PAGE1,
+  EMPTY_PAGE2,
+  EMPTY_PAGE4,
+  EMPTY_PAGE7,
+  EMPTY_PAGE8,
+  EMPTY_PAGE9,
+} from './validation';
 import { saveDraft, type RegistrationDraft } from './draft';
 
 const RegistrationPage1 = lazy(() => import('./RegistrationPage1'));
 const RegistrationPage2 = lazy(() => import('./RegistrationPage2'));
 const RegistrationPage4 = lazy(() => import('./RegistrationPage4'));
+const RegistrationPage7 = lazy(() => import('./RegistrationPage7'));
+const RegistrationPage8 = lazy(() => import('./RegistrationPage8'));
+const RegistrationPage9 = lazy(() => import('./RegistrationPage9'));
 
 interface Props {
   onBack: () => void;
 }
 
+type Page = 1 | 2 | 4 | 7 | 8 | 9;
+
 export default function RegistrationWizard({ onBack }: Props) {
   const { t } = useI18n();
-  const [page, setPage] = useState<1 | 2 | 4>(1);
+  const [page, setPage] = useState<Page>(1);
   const [draft, setDraft] = useState<RegistrationDraft>({
     page1: EMPTY_PAGE1,
     page2: EMPTY_PAGE2,
     page4: EMPTY_PAGE4,
+    page7: EMPTY_PAGE7,
+    page8: EMPTY_PAGE8,
+    page9: EMPTY_PAGE9,
   });
 
   useEffect(() => {
@@ -65,12 +79,62 @@ export default function RegistrationWizard({ onBack }: Props) {
     );
   }
 
+  if (page === 4) {
+    return (
+      <Suspense fallback={fallback}>
+        <RegistrationPage4
+          initialValue={draft.page4}
+          countryIso2={draft.page1.country}
+          onBack={() => setPage(2)}
+          onNext={(form: Page4Form) => {
+            setDraft((prev) => ({ ...prev, page4: form }));
+            setPage(7);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  if (page === 7) {
+    return (
+      <Suspense fallback={fallback}>
+        <RegistrationPage7
+          initialValue={draft.page7}
+          onBack={() => setPage(4)}
+          onNext={(form: Page7Form) => {
+            setDraft((prev) => ({ ...prev, page7: form }));
+            setPage(8);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  if (page === 8) {
+    return (
+      <Suspense fallback={fallback}>
+        <RegistrationPage8
+          initialValue={draft.page8}
+          phrase={draft.page7.mnemonic}
+          onBack={() => setPage(7)}
+          onNext={(form: Page8Form) => {
+            setDraft((prev) => ({ ...prev, page8: form }));
+            setPage(9);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <Suspense fallback={fallback}>
-      <RegistrationPage4
-        initialValue={draft.page4}
-        countryIso2={draft.page1.country}
-        onBack={() => setPage(2)}
+      <RegistrationPage9
+        initialValue={draft.page9}
+        onBack={() => setPage(8)}
+        onComplete={(form: Page9Form) => {
+          setDraft((prev) => ({ ...prev, page9: form }));
+          onBack();
+        }}
       />
     </Suspense>
   );

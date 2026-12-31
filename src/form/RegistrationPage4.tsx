@@ -27,13 +27,14 @@ interface Props {
   onBack: () => void;
   initialValue?: Page4Form;
   countryIso2: string | null;
+  onNext?: (form: Page4Form) => void;
 }
 
 function newEntry(index: number): MobileEntry {
   return { id: `m${index}`, number: '', operator: '' };
 }
 
-export default function RegistrationPage4({ onBack, initialValue, countryIso2 }: Props) {
+export default function RegistrationPage4({ onBack, initialValue, countryIso2, onNext }: Props) {
   const { t, locale } = useI18n();
   const [form, setForm] = useState<Page4Form>(initialValue ?? EMPTY_PAGE4);
   const [errors, setErrors] = useState<Page4ErrorKey[]>([]);
@@ -85,7 +86,9 @@ export default function RegistrationPage4({ onBack, initialValue, countryIso2 }:
   const handleNext = () => {
     const nextErrors = validatePage4(form, countryIso2);
     setErrors(nextErrors);
-    setValidated(nextErrors.length === 0);
+    const ok = nextErrors.length === 0;
+    setValidated(ok);
+    if (ok && onNext) onNext(form);
   };
 
   const errorFor = (key: Page4ErrorKey): string | undefined =>

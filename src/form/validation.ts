@@ -129,6 +129,79 @@ export interface MobileEntry {
   operator: string;
 }
 
+export type RecoveryMethod = 'id_face' | 'phrase' | 'private_key' | 'social';
+
+export interface Page7Form {
+  mnemonic: string;
+  x25519Public: string;
+  ed25519Public: string;
+  mldsa65Public: string;
+  mlkem768Public: string;
+  recoveryMethod: RecoveryMethod | null;
+}
+
+export const EMPTY_PAGE7: Page7Form = {
+  mnemonic: '',
+  x25519Public: '',
+  ed25519Public: '',
+  mldsa65Public: '',
+  mlkem768Public: '',
+  recoveryMethod: null,
+};
+
+export type Page7ErrorKey = 'mnemonic' | 'recoveryMethod';
+
+export function validatePage7(form: Page7Form): Page7ErrorKey[] {
+  const errors: Page7ErrorKey[] = [];
+  if (!form.mnemonic.trim()) errors.push('mnemonic');
+  if (!form.recoveryMethod) errors.push('recoveryMethod');
+  return errors;
+}
+
+export interface Page8Word {
+  index: number;
+  word: string;
+}
+
+export interface Page8Form {
+  words: Page8Word[];
+  confirmed: boolean;
+}
+
+export const EMPTY_PAGE8: Page8Form = {
+  words: [],
+  confirmed: false,
+};
+
+export type Page8ErrorKey = 'words' | 'confirmed';
+
+export function validatePage8(form: Page8Form): Page8ErrorKey[] {
+  const errors: Page8ErrorKey[] = [];
+  if (form.words.length === 0) errors.push('words');
+  if (!form.confirmed) errors.push('confirmed');
+  return errors;
+}
+
+export interface Page9Form {
+  photoDataUrl: string | null;
+  photoName: string | null;
+  photoSize: number;
+}
+
+export const EMPTY_PAGE9: Page9Form = {
+  photoDataUrl: null,
+  photoName: null,
+  photoSize: 0,
+};
+
+export type Page9ErrorKey = 'photo';
+
+export function validatePage9(form: Page9Form): Page9ErrorKey[] {
+  const errors: Page9ErrorKey[] = [];
+  if (!form.photoDataUrl) errors.push('photo');
+  return errors;
+}
+
 export interface Page4Form {
   entries: MobileEntry[];
   sameOperator: boolean;

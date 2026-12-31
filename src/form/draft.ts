@@ -1,9 +1,12 @@
-import type { Page1Form, Page2Form, Page4Form } from './validation';
+import type { Page1Form, Page2Form, Page4Form, Page7Form, Page8Form, Page9Form } from './validation';
 
 export interface RegistrationDraft {
   page1: Page1Form;
   page2: Page2Form;
   page4: Page4Form;
+  page7: Page7Form;
+  page8: Page8Form;
+  page9: Page9Form;
 }
 
 const STORAGE_KEY = 'gatewan.registrationDraft';
@@ -44,5 +47,14 @@ export async function loadDraft(): Promise<RegistrationDraft | null> {
     return JSON.parse(value) as RegistrationDraft;
   } catch {
     return null;
+  }
+}
+
+export async function hasCompletedRegistration(): Promise<boolean> {
+  try {
+    const draft = await loadDraft();
+    return Boolean(draft?.page9?.photoDataUrl);
+  } catch {
+    return false;
   }
 }

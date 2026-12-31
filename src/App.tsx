@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import logoUrl from '../assets/brand/gatewan_logo.jpg';
+import { hasCompletedRegistration } from './form/draft';
+import LoginScreen from './auth/LoginScreen';
 import { LanguageDialog } from './components/LanguageDialog';
 import { detectTier } from './device/runtime';
 import type { GraphicsTier } from './device/capability';
@@ -15,7 +17,13 @@ export default function App() {
   const theme = useTheme();
   const [tier, setTier] = useState<GraphicsTier>('medium');
   const [langOpen, setLangOpen] = useState(false);
-  const [view, setView] = useState<'home' | 'form'>('home');
+  const [view, setView] = useState<'home' | 'form' | 'login'>('home');
+
+  useEffect(() => {
+    void hasCompletedRegistration().then((value) => {
+      if (value) setView('login');
+    });
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,7 +41,9 @@ export default function App() {
 
   return (
     <div className="gw-app" dir={dir}>
-      {view === 'form' ? (
+      {view === 'login' ? (
+        <LoginScreen onLogin={() => setView('home')} />
+      ) : view === 'form' ? (
         <Suspense
           fallback={
             <main className="gw-main">
