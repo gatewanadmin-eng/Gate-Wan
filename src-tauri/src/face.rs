@@ -231,4 +231,3 @@ fn cosine(a: &[f32], b: &[f32]) -> f32 {
     }
     dot / (na.sqrt() * nb.sqrt())
 }
-PY
