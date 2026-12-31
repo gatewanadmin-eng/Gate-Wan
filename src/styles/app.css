@@ -674,3 +674,98 @@ button {
   font-size: 0.92rem;
   flex: 1 1 220px;
 }
+
+/* ---------- Registration page 2 date fields ---------- */
+
+.gw-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.gw-date-input {
+  flex: 1 1 160px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gw-date-calendar-button {
+  flex: none;
+  min-width: 44px;
+  justify-content: center;
+  padding: 10px 12px;
+  align-self: flex-end;
+}
+
+/* ---------- Calendar ---------- */
+
+.gw-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.gw-calendar-blank {
+  min-height: 38px;
+}
+
+.gw-calendar-cell {
+  min-height: 38px;
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface-strong);
+  color: var(--gw-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gw-calendar-cell:hover {
+  border-color: var(--gw-accent);
+}
+
+.gw-calendar-cell.is-selected {
+  background: var(--gw-primary-bg);
+  border-color: var(--gw-primary-bg);
+  color: var(--gw-primary-text);
+}
+
+/* ---------- Upload zone ---------- */
+
+.gw-upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  padding: 18px;
+  border: 2px dashed var(--gw-border);
+  border-radius: var(--gw-radius-md);
+  background: var(--gw-accent-soft);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.gw-upload-zone:hover {
+  border-color: var(--gw-accent);
+}
+
+.gw-upload-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.gw-upload-title {
+  font-weight: 800;
+  color: var(--gw-text);
+}
+
+.gw-upload-hint {
+  color: var(--gw-text-muted);
+  font-size: 0.88rem;
+}

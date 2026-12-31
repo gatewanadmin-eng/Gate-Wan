@@ -1,29 +1,21 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import logoUrl from '../assets/brand/gatewan_logo.jpg';
 import { LanguageDialog } from './components/LanguageDialog';
-import { WebSimBar } from './components/WebSimBar';
 import { detectTier } from './device/runtime';
 import type { GraphicsTier } from './device/capability';
 import { useI18n } from './i18n/I18nProvider';
 import type { MessageKey } from './i18n/messages';
 import { THEME_OPTIONS } from './theme/options';
 import { useTheme } from './theme/useTheme';
-import { SIM_PLATFORMS, type SimPlatform } from './web/sim';
 
-const RegistrationPage1 = lazy(() => import('./form/RegistrationPage1'));
-
-function initialPlatform(): SimPlatform {
-  const param = new URLSearchParams(window.location.search).get('platform');
-  return SIM_PLATFORMS.find((item) => item === param) ?? 'android';
-}
+const RegistrationWizard = lazy(() => import('./form/RegistrationWizard'));
 
 export default function App() {
   const { t, locale, dir } = useI18n();
   const theme = useTheme();
   const [tier, setTier] = useState<GraphicsTier>('medium');
-  const [platform, setPlatform] = useState<SimPlatform>(initialPlatform);
   const [langOpen, setLangOpen] = useState(false);
-  const [view, setView] = useState<'home' | 'form1'>('home');
+  const [view, setView] = useState<'home' | 'form'>('home');
 
   useEffect(() => {
     let cancelled = false;
@@ -40,10 +32,8 @@ export default function App() {
   }, [tier]);
 
   return (
-    <div className="gw-app" dir={dir} data-platform={platform}>
-      <WebSimBar platform={platform} onPlatformChange={setPlatform} />
-
-      {view === 'form1' ? (
+    <div className="gw-app" dir={dir}>
+      {view === 'form' ? (
         <Suspense
           fallback={
             <main className="gw-main">
@@ -53,7 +43,7 @@ export default function App() {
             </main>
           }
         >
-          <RegistrationPage1 onBack={() => setView('home')} />
+          <RegistrationWizard onBack={() => setView('home')} />
         </Suspense>
       ) : (
       <main className="gw-main">
@@ -104,7 +94,7 @@ export default function App() {
             <h2 className="gw-section-title">{t('form.startTitle')}</h2>
             <p className="gw-hint">{t('form.startHint')}</p>
           </div>
-          <button type="button" className="gw-btn gw-btn-primary" onClick={() => setView('form1')}>
+          <button type="button" className="gw-btn gw-btn-primary" onClick={() => setView('form')}>
             {t('form.startButton')}
           </button>
         </section>

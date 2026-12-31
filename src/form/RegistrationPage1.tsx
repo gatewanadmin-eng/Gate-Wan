@@ -31,11 +31,13 @@ function formatMessage(template: string, values: Record<string, string>): string
 
 interface Props {
   onBack: () => void;
+  initialValue?: Page1Form;
+  onNext?: (form: Page1Form) => void;
 }
 
-export default function RegistrationPage1({ onBack }: Props) {
+export default function RegistrationPage1({ onBack, initialValue, onNext }: Props) {
   const { t, locale } = useI18n();
-  const [form, setForm] = useState<Page1Form>(EMPTY_PAGE1);
+  const [form, setForm] = useState<Page1Form>(initialValue ?? EMPTY_PAGE1);
   const [errors, setErrors] = useState<FieldErrorKey[]>([]);
   const [validated, setValidated] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);
@@ -113,7 +115,9 @@ export default function RegistrationPage1({ onBack }: Props) {
   const handleNext = () => {
     const nextErrors = validatePage1(form);
     setErrors(nextErrors);
-    setValidated(nextErrors.length === 0);
+    const ok = nextErrors.length === 0;
+    setValidated(ok);
+    if (ok) onNext?.(form);
   };
 
   const statusButton = (option: { key: StatusKey; label: string; emoji: string }) => {
@@ -301,7 +305,7 @@ export default function RegistrationPage1({ onBack }: Props) {
         ) : null}
 
         <div className="gw-form-actions">
-          {validated ? (
+          {validated && !onNext ? (
             <p className="gw-notice" role="status">
               {t('form.page1Valid')}
             </p>
