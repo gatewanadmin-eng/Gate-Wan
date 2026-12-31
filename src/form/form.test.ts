@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   getCategories,
   getCountryOptions,
-  getJobOrgOptions,
   getJobs,
   getStatusOptions,
   getSubJobs,
@@ -68,22 +67,6 @@ describe('jobs by country', () => {
     expect(getSubJobs('IR', 'NOT-A-JOB', 'en')).toEqual([]);
   });
 
-  it('org type, sector and employment options come from the job rules and the country', () => {
-    const options = getJobOrgOptions('IR', 'CAT-01', 'J-0101', 'fa');
-    expect(options.orgTypes.length).toBeGreaterThan(0);
-    expect(options.sectors.length).toBeGreaterThan(0);
-    expect(options.employmentTypes.length).toBeGreaterThan(0);
-    for (const list of [options.orgTypes, options.sectors, options.employmentTypes]) {
-      for (const item of list) {
-        expect(item.label.trim()).not.toBe('');
-      }
-    }
-    const ids = options.orgTypes.map((item) => item.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    // Unknown countries have no allowed org types, so none are offered.
-    expect(getJobOrgOptions('ZZ', 'CAT-01', 'J-0101', 'fa').orgTypes).toEqual([]);
-  });
-
   it('statuses come from the data file with emoji and localized names', () => {
     const statuses = getStatusOptions('fa');
     expect(statuses.map((item) => item.key)).toEqual(['student', 'school_student', 'unemployed']);
@@ -114,7 +97,7 @@ describe('page 1 validation', () => {
     expect(validatePage1(form)).toEqual([]);
   });
 
-  it('employed needs category and job, sub-job and org fields are optional', () => {
+  it('employed needs category and job, sub-job is optional', () => {
     const base = { ...EMPTY_PAGE1, country: 'IR', status: 'employed' as const };
     expect(validatePage1(base)).toEqual(['category', 'job']);
     expect(validatePage1({ ...base, categoryId: 'CAT-01', jobId: 'J-0101' })).toEqual([]);

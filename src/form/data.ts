@@ -34,24 +34,6 @@ interface RawCategory {
   i18n: Localized;
 }
 
-interface RawOrgType {
-  org_type_id: string;
-  sort_order: number;
-  i18n: Localized;
-}
-
-interface RawSector {
-  sector_id: string;
-  sort_order: number;
-  i18n: Localized;
-}
-
-interface RawEmploymentType {
-  employment_type_id: string;
-  sort_order: number;
-  i18n: Localized;
-}
-
 interface RawStatus {
   key: string;
   emoji: string;
@@ -64,39 +46,14 @@ interface RawCountry {
   iso3: string;
   i18n: Localized;
   jobs: { job_id: string; sub_job_ids: string[] }[];
-  org_types: { org_type_id: string; sort_order: number }[];
-}
-
-type RuleKind = 'org_types' | 'sectors' | 'employment_types';
-
-interface RawRule {
-  level: 'global' | 'category' | 'job';
-  category_id: string | null;
-  job_id: string | null;
-  has_org_types: number;
-  has_sectors: number;
-  has_employment_types: number;
-  org_types?: { org_type_id: string; sort_order: number }[];
-  sectors?: { sector_id: string; sort_order: number }[];
-  employment_types?: { employment_type_id: string; sort_order: number }[];
 }
 
 interface RawData {
   countries: RawCountry[];
   categories: RawCategory[];
   jobs: RawJob[];
-  org_types: RawOrgType[];
-  economic_sectors: RawSector[];
-  employment_types: RawEmploymentType[];
   registration_statuses: RawStatus[];
-  org_rules: RawRule[];
 }
-
-const HAS_FIELD: Record<RuleKind, 'has_org_types' | 'has_sectors' | 'has_employment_types'> = {
-  org_types: 'has_org_types',
-  sectors: 'has_sectors',
-  employment_types: 'has_employment_types',
-};
 
 /** Emoji icons for job categories. Presentation only; the data file has no icon field. */
 const CATEGORY_ICONS: Record<string, string> = {
@@ -158,25 +115,13 @@ export interface StatusOption {
   emoji: string;
 }
 
-export interface JobOrgOptions {
-  orgTypes: Option[];
-  sectors: Option[];
-  employmentTypes: Option[];
-}
-
 interface IndexedData {
   countries: RawCountry[];
   countryByIso: Map<string, RawCountry>;
   categories: RawCategory[];
   jobs: RawJob[];
   jobById: Map<string, RawJob>;
-  orgTypes: Map<string, RawOrgType>;
-  sectors: Map<string, RawSector>;
-  employmentTypes: Map<string, RawEmploymentType>;
   statuses: RawStatus[];
-  globalRule: RawRule | undefined;
-  categoryRules: Map<string, RawRule>;
-  jobRules: Map<string, RawRule>;
 }
 
 export function normalizeSearch(value: string): string {
@@ -200,27 +145,13 @@ let index: IndexedData | null = null;
 function getIndex(): IndexedData {
   if (index) return index;
   const raw = JSON.parse(rawJson) as RawData;
-  const categoryRules = new Map<string, RawRule>();
-  const jobRules = new Map<string, RawRule>();
-  let globalRule: RawRule | undefined;
-  for (const rule of raw.org_rules) {
-    if (rule.level === 'global') globalRule = rule;
-    else if (rule.level === 'category' && rule.category_id) categoryRules.set(rule.category_id, rule);
-    else if (rule.level === 'job' && rule.job_id) jobRules.set(rule.job_id, rule);
-  }
   index = {
     countries: raw.countries,
     countryByIso: new Map(raw.countries.map((item) => [item.iso2, item])),
     categories: raw.categories,
     jobs: raw.jobs,
     jobById: new Map(raw.jobs.map((item) => [item.job_id, item])),
-    orgTypes: new Map(raw.org_types.map((item) => [item.org_type_id, item])),
-    sectors: new Map(raw.economic_sectors.map((item) => [item.sector_id, item])),
-    employmentTypes: new Map(raw.employment_types.map((item) => [item.employment_type_id, item])),
     statuses: raw.registration_statuses,
-    globalRule,
-    categoryRules,
-    jobRules,
   };
   return index;
 }
@@ -335,54 +266,6 @@ export function getSubJobs(countryIso2: string, jobId: string, locale: Locale): 
     .filter((subJob) => allowed.has(subJob.sub_job_id))
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((subJob) => ({ id: subJob.sub_job_id, label: localizedName(subJob.i18n, locale) }));
-}
-
-/** Most specific rule that defines the field wins: job, then category, then global. */
-function effectiveRule(kind: RuleKind, jobId: string, categoryId: string): RawRule | undefined {
-  const data = getIndex();
-  const jobRule = data.jobRules.get(jobId);
-  if (jobRule && jobRule[HAS_FIELD[kind]] === 1) return jobRule;
-  const categoryRule = data.categoryRules.get(categoryId);
-  if (categoryRule && categoryRule[HAS_FIELD[kind]] === 1) return categoryRule;
-  return data.globalRule;
-}
-
-export function getJobOrgOptions(
-  countryIso2: string,
-  categoryId: string,
-  jobId: string,
-  locale: Locale,
-): JobOrgOptions {
-  const data = getIndex();
-  const country = data.countryByIso.get(countryIso2);
-  const allowedOrgTypes = new Set((country?.org_types ?? []).map((item) => item.org_type_id));
-
-  const orgRule = effectiveRule('org_types', jobId, categoryId);
-  const orgTypes = (orgRule?.org_types ?? [])
-    .filter((item) => allowedOrgTypes.has(item.org_type_id))
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .flatMap((item) => {
-      const entry = data.orgTypes.get(item.org_type_id);
-      return entry ? [{ id: entry.org_type_id, label: localizedName(entry.i18n, locale) }] : [];
-    });
-
-  const sectorRule = effectiveRule('sectors', jobId, categoryId);
-  const sectors = (sectorRule?.sectors ?? [])
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .flatMap((item) => {
-      const entry = data.sectors.get(item.sector_id);
-      return entry ? [{ id: entry.sector_id, label: localizedName(entry.i18n, locale) }] : [];
-    });
-
-  const employmentRule = effectiveRule('employment_types', jobId, categoryId);
-  const employmentTypes = (employmentRule?.employment_types ?? [])
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .flatMap((item) => {
-      const entry = data.employmentTypes.get(item.employment_type_id);
-      return entry ? [{ id: entry.employment_type_id, label: localizedName(entry.i18n, locale) }] : [];
-    });
-
-  return { orgTypes, sectors, employmentTypes };
 }
 
 export function getStatusOptions(locale: Locale): StatusOption[] {

@@ -123,7 +123,7 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  background-image: radial-gradient(90% 120% at 50% 0%, rgba(59, 111, 212, 0.16), transparent 70%),
+  background-image: radial-gradient(90% 120% at 50% 0%, rgba(80, 110, 160, 0.12), transparent 70%),
     linear-gradient(150deg, var(--gw-surface), var(--gw-surface));
 }
 
@@ -131,7 +131,7 @@ button {
   width: clamp(84px, 22vw, 112px);
   height: auto;
   border-radius: var(--gw-radius-md);
-  box-shadow: 0 12px 28px rgba(0, 48, 155, 0.32);
+  box-shadow: 0 12px 28px rgba(20, 40, 90, 0.24);
   display: block;
 }
 
@@ -204,13 +204,13 @@ button {
 }
 
 .gw-chip:hover {
-  background: rgba(59, 111, 212, 0.14);
+  background: var(--gw-accent-soft);
 }
 
 .gw-chip.is-active {
-  background: var(--gw-accent);
-  color: var(--gw-on-accent);
-  border-color: var(--gw-accent);
+  background: var(--gw-primary-bg);
+  color: var(--gw-primary-text);
+  border-color: var(--gw-primary-bg);
 }
 
 .gw-btn {
@@ -273,7 +273,7 @@ button {
 .gw-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(3, 12, 34, 0.5);
+  background: rgba(8, 14, 26, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -384,14 +384,14 @@ button {
 /* ---------- Registration form page 1 ---------- */
 
 .gw-btn-primary {
-  background: var(--gw-accent);
-  border-color: var(--gw-accent);
-  color: var(--gw-on-accent);
+  background: var(--gw-primary-bg);
+  border-color: var(--gw-primary-bg);
+  color: var(--gw-primary-text);
 }
 
 .gw-btn-primary:hover {
-  border-color: var(--gw-accent);
-  filter: brightness(1.06);
+  background: var(--gw-primary-bg-hover);
+  border-color: var(--gw-primary-bg-hover);
 }
 
 .gw-section-title {
@@ -467,7 +467,7 @@ button {
 
 .gw-progress-bar {
   height: 100%;
-  background: var(--gw-accent);
+  background: var(--gw-primary-bg);
   border-radius: 999px;
   transition: width 160ms ease;
 }
@@ -650,17 +650,6 @@ button {
   gap: 16px;
   padding-top: 16px;
   border-top: 1px solid var(--gw-border);
-}
-
-.gw-select-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-}
-
-.gw-select {
-  appearance: auto;
-  min-height: 44px;
 }
 
 .gw-form-actions {

@@ -9,9 +9,6 @@ export interface Page1Form {
   categoryId: string | null;
   jobId: string | null;
   subJobId: string | null;
-  orgTypeId: string | null;
-  sectorId: string | null;
-  employmentTypeId: string | null;
 }
 
 export const EMPTY_PAGE1: Page1Form = {
@@ -21,9 +18,6 @@ export const EMPTY_PAGE1: Page1Form = {
   categoryId: null,
   jobId: null,
   subJobId: null,
-  orgTypeId: null,
-  sectorId: null,
-  employmentTypeId: null,
 };
 
 export type FieldErrorKey = 'country' | 'status' | 'studentWork' | 'category' | 'job';

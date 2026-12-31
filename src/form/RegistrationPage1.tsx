@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/messages';
 import { CountryDialog } from './CountryDialog';
 import { OptionList } from './OptionList';
-import { getCategories, getCountryOptions, getJobOrgOptions, getJobs, getStatusOptions, getSubJobs } from './data';
+import { getCategories, getCountryOptions, getJobs, getStatusOptions, getSubJobs } from './data';
 import {
   EMPTY_PAGE1,
   isEmployed,
@@ -59,13 +59,6 @@ export default function RegistrationPage1({ onBack }: Props) {
     () => (form.country && form.jobId ? getSubJobs(form.country, form.jobId, locale) : []),
     [form.country, form.jobId, locale],
   );
-  const orgOptions = useMemo(
-    () =>
-      form.country && form.categoryId && form.jobId
-        ? getJobOrgOptions(form.country, form.categoryId, form.jobId, locale)
-        : null,
-    [form.country, form.categoryId, form.jobId, locale],
-  );
 
   const employed = isEmployed(form);
   const askWork = isStudentStatus(form.status);
@@ -89,9 +82,6 @@ export default function RegistrationPage1({ onBack }: Props) {
     categoryId: null,
     jobId: null,
     subJobId: null,
-    orgTypeId: null,
-    sectorId: null,
-    employmentTypeId: null,
   };
 
   const chooseCountry = (iso2: string) => {
@@ -113,11 +103,11 @@ export default function RegistrationPage1({ onBack }: Props) {
   };
 
   const chooseCategory = (categoryId: string) => {
-    change({ categoryId, jobId: null, subJobId: null, orgTypeId: null, sectorId: null, employmentTypeId: null }, ['category', 'job']);
+    change({ categoryId, jobId: null, subJobId: null }, ['category', 'job']);
   };
 
   const chooseJob = (jobId: string) => {
-    change({ jobId, subJobId: null, orgTypeId: null, sectorId: null, employmentTypeId: null }, ['job']);
+    change({ jobId, subJobId: null }, ['job']);
   };
 
   const handleNext = () => {
@@ -304,55 +294,6 @@ export default function RegistrationPage1({ onBack }: Props) {
                     searchPlaceholder={t('form.job.subJobSearch')}
                     noResultText={t('form.job.noResult')}
                   />
-                ) : null}
-                {orgOptions ? (
-                  <div className="gw-select-grid">
-                    <label className="gw-field">
-                      <span className="gw-field-label">{t('form.org.type')}</span>
-                      <select
-                        className="gw-input gw-select"
-                        value={form.orgTypeId ?? ''}
-                        onChange={(event) => change({ orgTypeId: event.target.value || null }, [])}
-                      >
-                        <option value="">{t('form.org.none')}</option>
-                        {orgOptions.orgTypes.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="gw-field">
-                      <span className="gw-field-label">{t('form.org.sector')}</span>
-                      <select
-                        className="gw-input gw-select"
-                        value={form.sectorId ?? ''}
-                        onChange={(event) => change({ sectorId: event.target.value || null }, [])}
-                      >
-                        <option value="">{t('form.org.none')}</option>
-                        {orgOptions.sectors.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="gw-field">
-                      <span className="gw-field-label">{t('form.org.employment')}</span>
-                      <select
-                        className="gw-input gw-select"
-                        value={form.employmentTypeId ?? ''}
-                        onChange={(event) => change({ employmentTypeId: event.target.value || null }, [])}
-                      >
-                        <option value="">{t('form.org.none')}</option>
-                        {orgOptions.employmentTypes.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
                 ) : null}
               </>
             )}
