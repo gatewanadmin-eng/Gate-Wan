@@ -158,27 +158,30 @@ export function validatePage7(form: Page7Form): Page7ErrorKey[] {
   return errors;
 }
 
-export interface Page8Word {
-  index: number;
-  word: string;
-}
-
 export interface Page8Form {
-  words: Page8Word[];
-  confirmed: boolean;
+  indices: number[];
+  answers: string[];
 }
 
 export const EMPTY_PAGE8: Page8Form = {
-  words: [],
-  confirmed: false,
+  indices: [],
+  answers: [],
 };
 
-export type Page8ErrorKey = 'words' | 'confirmed';
+export type Page8ErrorKey = 'words' | 'mismatch';
 
-export function validatePage8(form: Page8Form): Page8ErrorKey[] {
+export function validatePage8(form: Page8Form, phrase: string): Page8ErrorKey[] {
   const errors: Page8ErrorKey[] = [];
-  if (form.words.length === 0) errors.push('words');
-  if (!form.confirmed) errors.push('confirmed');
+  if (form.indices.length === 0 || form.answers.length !== form.indices.length) {
+    errors.push('words');
+    return errors;
+  }
+  const list = phrase.trim().split(/\s+/);
+  const ok = form.indices.every((idx, i) => {
+    const entered = (form.answers[i] ?? '').trim().toLowerCase();
+    return entered === (list[idx - 1] ?? '').toLowerCase();
+  });
+  if (!ok) errors.push('mismatch');
   return errors;
 }
 

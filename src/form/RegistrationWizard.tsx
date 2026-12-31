@@ -35,6 +35,7 @@ export default function RegistrationWizard({ onBack }: Props) {
     page8: EMPTY_PAGE8,
     page9: EMPTY_PAGE9,
   });
+  const [page7Notice, setPage7Notice] = useState<string | null>(null);
 
   useEffect(() => {
     void saveDraft(draft).catch(() => undefined);
@@ -100,9 +101,11 @@ export default function RegistrationWizard({ onBack }: Props) {
       <Suspense fallback={fallback}>
         <RegistrationPage7
           initialValue={draft.page7}
+          notice={page7Notice}
           onBack={() => setPage(4)}
           onNext={(form: Page7Form) => {
             setDraft((prev) => ({ ...prev, page7: form }));
+            setPage7Notice(null);
             setPage(8);
           }}
         />
@@ -117,6 +120,10 @@ export default function RegistrationWizard({ onBack }: Props) {
           initialValue={draft.page8}
           phrase={draft.page7.mnemonic}
           onBack={() => setPage(7)}
+          onForgot={() => {
+            setPage7Notice(t('form.page8.forgotMessage'));
+            setPage(7);
+          }}
           onNext={(form: Page8Form) => {
             setDraft((prev) => ({ ...prev, page8: form }));
             setPage(9);

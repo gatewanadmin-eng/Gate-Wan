@@ -4,7 +4,6 @@ import {
   validatePage8,
   type Page8ErrorKey,
   type Page8Form,
-  type Page8Word,
 } from './validation';
 
 const TOTAL_PAGES = 9;
@@ -13,31 +12,33 @@ interface Props {
   onBack: () => void;
   initialValue?: Page8Form;
   phrase: string;
+  onForgot: () => void;
   onNext: (form: Page8Form) => void;
 }
 
-
-
-export default function RegistrationPage8({ onBack, initialValue, phrase, onNext }: Props) {
+export default function RegistrationPage8({ onBack, initialValue, phrase, onForgot, onNext }: Props) {
   const { t, locale } = useI18n();
-  const [words] = useState<Page8Word[]>(() => {
-    if (initialValue && initialValue.words.length > 0) return initialValue.words;
-    const list = phrase.trim().split(/\s+/);
-    const picked: Page8Word[] = [];
+  const list = phrase.trim().split(/\s+/);
+
+  const [indices] = useState<number[]>(() => {
+    if (initialValue && initialValue.indices.length > 0) return initialValue.indices;
+    const picked: number[] = [];
     const used = new Set<number>();
     while (picked.length < 5 && picked.length < list.length) {
-      const idx = Math.floor(Math.random() * list.length);
+      const idx = Math.floor(Math.random() * list.length) + 1;
       if (used.has(idx)) continue;
       used.add(idx);
-      picked.push({ index: idx + 1, word: list[idx]! });
+      picked.push(idx);
     }
     return picked;
   });
-  const [confirmed, setConfirmed] = useState<boolean>(initialValue?.confirmed ?? false);
-  const [showForgot, setShowForgot] = useState(false);
+
+  const [answers, setAnswers] = useState<string[]>(() =>
+    initialValue && initialValue.answers.length > 0 ? initialValue.answers : indices.map(() => ''),
+  );
   const [errors, setErrors] = useState<Page8ErrorKey[]>([]);
 
-  const form: Page8Form = { words, confirmed };
+  const form: Page8Form = { indices, answers };
 
   const pageLabel = useMemo(
     () => t('form.page').replace('{n}', (8).toLocaleString(locale)).replace('{total}', TOTAL_PAGES.toLocaleString(locale)),
@@ -45,7 +46,7 @@ export default function RegistrationPage8({ onBack, initialValue, phrase, onNext
   );
 
   const handleNext = () => {
-    const nextErrors = validatePage8(form);
+    const nextErrors = validatePage8(form, phrase);
     setErrors(nextErrors);
     if (nextErrors.length === 0) onNext(form);
   };
@@ -69,32 +70,32 @@ export default function RegistrationPage8({ onBack, initialValue, phrase, onNext
 
         <div className="gw-field">
           <span className="gw-field-label">{t('form.page8.words')}</span>
-          <ol>
-            {words.map((w) => (
-              <li key={w.index} dir="ltr">
-                {w.index}. {w.word}
-              </li>
-            ))}
-          </ol>
+          {indices.map((idx, i) => (
+            <div key={idx} className="gw-field" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span dir="ltr">{idx}.</span>
+              <input
+                className="gw-input"
+                type="text"
+                dir="ltr"
+                autoCapitalize="none"
+                autoCorrect="off"
+                value={answers[i] ?? ''}
+                onChange={(e) => {
+                  const next = [...answers];
+                  next[i] = e.target.value;
+                  setAnswers(next);
+                }}
+              />
+            </div>
+          ))}
+          {errors.includes('mismatch') ? <p className="gw-error" role="alert">{t('form.page8.mismatch')}</p> : null}
+          {errors.includes('words') ? <p className="gw-error" role="alert">{t('form.page8.words')}</p> : null}
         </div>
 
         <div className="gw-field">
-          <button type="button" className="gw-btn" onClick={() => setShowForgot(true)}>
+          <button type="button" className="gw-btn" onClick={onForgot}>
             {t('form.page8.forgot')}
           </button>
-          {showForgot ? <p className="gw-notice" role="status">{t('form.page8.forgotMessage')}</p> : null}
-        </div>
-
-        <div className="gw-field">
-          <label>
-            <input
-              type="checkbox"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-            />{' '}
-            {t('form.page8.confirmed')}
-          </label>
-          {errors.includes('confirmed') ? <p className="gw-error" role="alert">{t('form.page8.confirmed')}</p> : null}
         </div>
 
         <div className="gw-form-actions">

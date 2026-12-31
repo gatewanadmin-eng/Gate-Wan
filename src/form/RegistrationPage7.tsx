@@ -45,6 +45,7 @@ function jsFallbackBundle(): { mnemonic: string; x25519Public: string; ed25519Pu
 interface Props {
   onBack: () => void;
   initialValue?: Page7Form;
+  notice?: string | null;
   onNext: (form: Page7Form) => void;
 }
 
@@ -53,7 +54,7 @@ const ERROR_KEYS: Record<Page7ErrorKey, MessageKey> = {
   recoveryMethod: 'form.page7.recoveryMethod.error',
 };
 
-export default function RegistrationPage7({ onBack, initialValue, onNext }: Props) {
+export default function RegistrationPage7({ onBack, initialValue, notice, onNext }: Props) {
   const { t, locale } = useI18n();
   const [form, setForm] = useState<Page7Form>(initialValue ?? EMPTY_PAGE7);
   const [errors, setErrors] = useState<Page7ErrorKey[]>([]);
@@ -155,6 +156,8 @@ export default function RegistrationPage7({ onBack, initialValue, onNext }: Prop
           </div>
         </div>
 
+        {notice ? <p className="gw-notice gw-notice-sm" role="status">{notice}</p> : null}
+
         <div className="gw-field">
           <button type="button" className="gw-btn gw-btn-primary" onClick={handleGenerate} disabled={generating}>
             {generating ? t('form.page7.generating') : t('form.page7.generate')}
@@ -173,7 +176,7 @@ export default function RegistrationPage7({ onBack, initialValue, onNext }: Prop
                 <button type="button" className="gw-btn" onClick={handleCopy}>{t('form.page7.copy')}</button>
                 <button type="button" className="gw-btn" onClick={handleSaveFile}>{t('form.page7.saveFile')}</button>
               </div>
-              {copied ? <p className="gw-notice" role="status">{t('form.page7.clipboardCleared')}</p> : null}
+              {copied ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
             </div>
 
             <div className="gw-field">

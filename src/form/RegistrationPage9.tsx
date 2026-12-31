@@ -81,13 +81,34 @@ export default function RegistrationPage9({ onBack, initialValue, onComplete }: 
 
         <div className="gw-field">
           <label className="gw-field-label" htmlFor="gw-photo">{t('form.page9.photo')}</label>
-          <input id="gw-photo" type="file" accept="image/*" onChange={handleFile} />
-          <button type="button" className="gw-btn" onClick={() => document.getElementById('gw-photo')?.click()}>
-            {t('form.page9.upload')}
-          </button>
+          <input
+            id="gw-photo"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/gif"
+            onChange={handleFile}
+            style={{ display: 'none' }}
+          />
           {form.photoDataUrl ? (
-            <img src={form.photoDataUrl} alt="profile" style={{ maxWidth: 120, marginTop: 8 }} />
-          ) : null}
+            <>
+              <img src={form.photoDataUrl} alt="profile" style={{ maxWidth: 120, marginTop: 8 }} />
+              <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                <button type="button" className="gw-btn" onClick={() => document.getElementById('gw-photo')?.click()}>
+                  {t('form.page9.change')}
+                </button>
+                <button
+                  type="button"
+                  className="gw-btn"
+                  onClick={() => setForm({ photoDataUrl: null, photoName: null, photoSize: 0 })}
+                >
+                  {t('form.page9.remove')}
+                </button>
+              </div>
+            </>
+          ) : (
+            <button type="button" className="gw-btn" onClick={() => document.getElementById('gw-photo')?.click()}>
+              {t('form.page9.upload')}
+            </button>
+          )}
           {sizeError ? <p className="gw-error" role="alert">{t('form.page9.sizeError')}</p> : null}
           {typeError ? <p className="gw-error" role="alert">{t('form.page9.typeError')}</p> : null}
           {errorFor('photo') ? <p className="gw-error" role="alert">{errorFor('photo')}</p> : null}

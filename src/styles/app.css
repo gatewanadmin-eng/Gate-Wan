@@ -675,6 +675,13 @@ button {
   flex: 1 1 220px;
 }
 
+.gw-notice-sm {
+  flex: 0 0 auto;
+  max-width: 320px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
 /* ---------- Registration page 2 date fields ---------- */
 
 .gw-date-row {
