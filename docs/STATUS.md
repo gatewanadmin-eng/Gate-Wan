@@ -35,12 +35,12 @@
 
 ### تست‌نشده و دلیل
 - **روی گوشی اندروید نصب و اجرا نشد.**
-- **GitHub Pages فعال نشد.** گردش‌کار Pages در مرحله configure-pages خطای «Not Found» داد، چون Pages در تنظیمات مخزن هنوز فعال نیست. مالک باید در `Settings → Pages` گزینه Source را روی «GitHub Actions» بگذارد.
+- **نسخه وب روی GitHub Pages فعال و منتشر شد:** https://gatewanadmin-eng.github.io/Gate-Wan/ (گردش‌کار `52951547410` موفق؛ پاسخ صفحه ۲۰۰ و عنوان Gate Wan بررسی شد).
 - صفحه‌های ثبت‌نام، رمزنگاری، چهره، نقشه، کارت بانکی و بقیه مرحله‌ها (طبق بخش ۱۳) ساخته نشدند.
 
 ### کار لازم مالک
 - سه Secret امضا در GitHub ساخته شد و APK امضاشده با موفقیت ساخته شد.
-- برای فعال شدن نسخه وب آزمایشی: در GitHub برو به `Settings → Pages` و در بخش Build and deployment، گزینه Source را روی «GitHub Actions» بگذار.
+- GitHub Pages فعال شد و نسخه وب آزمایشی منتشر شد: https://gatewanadmin-eng.github.io/Gate-Wan/
 - APK را از تب Actions، اجرای «Android APK (arm64-v8a)»، بخش Artifacts دانلود کن و روی گوشی نصب کن. این نصب هنوز تست نشده است.
 
 کلید امضا و رمز آن در پوشه `secrets/` همین پروژه هستند (در git نیستند): `secrets/android-upload.p12`، `secrets/android-keystore.base64` و `secrets/README.txt`. همان کلید قبلی را نگه دار تا به‌روزرسانی‌های بعدی روی نسخه نصب‌شده قبلی نصب شوند.
