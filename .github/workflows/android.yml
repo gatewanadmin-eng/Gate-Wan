@@ -1,0 +1,155 @@
+name: Android APK (arm64-v8a)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      # Tauri CLI 2.13.1 uses compileSdk/targetSdk 37 (AGP 9.5.2) and NDK r29.
+      NDK_VERSION: 29.0.13846066
+      SDK_PLATFORM: platforms;android-37.0
+      BUILD_TOOLS: 36.0.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: android-arm64
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "${SDK_PLATFORM}" "build-tools;${BUILD_TOOLS}" "ndk;${NDK_VERSION}"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "${GITHUB_ENV}"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: npm ci
+
+      - name: Create Android project
+        run: npx tauri android init --ci
+
+      - name: Add release signing to Gradle config
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path("src-tauri/gen/android/app/build.gradle.kts")
+          text = path.read_text()
+
+          if "signingConfigs" in text:
+              print("Signing config already present, nothing to patch")
+              sys.exit(0)
+
+          if "import java.util.Properties" in text and "import java.io.FileInputStream" not in text:
+              text = text.replace(
+                  "import java.util.Properties",
+                  "import java.io.FileInputStream\nimport java.util.Properties",
+                  1,
+              )
+
+          signing = '''    signingConfigs {
+                  create("release") {
+                      val keystorePropertiesFile = rootProject.file("keystore.properties")
+                      val keystoreProperties = Properties()
+                      if (keystorePropertiesFile.exists()) {
+                          keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+                      }
+                      keyAlias = keystoreProperties["keyAlias"] as String
+                      keyPassword = keystoreProperties["password"] as String
+                      storeFile = file(keystoreProperties["storeFile"] as String)
+                      storePassword = keystoreProperties["password"] as String
+                  }
+              }
+
+              '''
+
+          build_types = "    buildTypes {"
+          if build_types not in text:
+              sys.exit(f"buildTypes block not found in {path}")
+          text = text.replace(build_types, signing + build_types, 1)
+
+          release = '        getByName("release") {\n'
+          if release not in text:
+              sys.exit(f"release build type not found in {path}")
+          text = text.replace(
+              release,
+              release + '            signingConfig = signingConfigs.getByName("release")\n',
+              1,
+          )
+
+          path.write_text(text)
+          print("Release signing config added")
+          PY
+
+      - name: Write signing config
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "${KEYSTORE_BASE64}" ] || [ -z "${KEY_ALIAS}" ] || [ -z "${KEY_PASSWORD}" ]; then
+            echo "::error::Missing Android signing secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. Add them in Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          KEYSTORE_PATH="${RUNNER_TEMP}/gatewan-upload.keystore"
+          printf '%s' "${KEYSTORE_BASE64}" | base64 -d > "${KEYSTORE_PATH}"
+          cat > src-tauri/gen/android/keystore.properties <<EOF
+          keyAlias=${KEY_ALIAS}
+          password=${KEY_PASSWORD}
+          storeFile=${KEYSTORE_PATH}
+          EOF
+
+      - name: Build signed APK (arm64-v8a)
+        run: npx tauri android build --ci --apk --target aarch64
+
+      - name: Verify APK signature
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="${SDK_ROOT}/build-tools/${BUILD_TOOLS}/apksigner"
+          APK_DIR="src-tauri/gen/android/app/build/outputs/apk"
+          APK="$(find "${APK_DIR}" -name '*.apk' ! -name '*unsigned*' | head -n 1)"
+          if [ -z "${APK}" ]; then
+            echo "::error::No signed APK was produced."
+            find "${APK_DIR}" -name '*.apk' || true
+            exit 1
+          fi
+          "${APKSIGNER}" verify --verbose --print-certs "${APK}"
+          mkdir -p "${RUNNER_TEMP}/gatewan-apk"
+          cp "${APK}" "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk"
+          ls -l "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gatewan-android-arm64
+          path: ${{ runner.temp }}/gatewan-apk/gatewan-android-arm64.apk
+          if-no-files-found: error

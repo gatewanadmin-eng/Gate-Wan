@@ -1,0 +1,87 @@
+/* Gate Wan theme tokens. Brand blue is sampled from assets/brand/gatewan_logo.jpg (#00309b). */
+
+:root {
+  --gw-blue-950: #001640;
+  --gw-blue-900: #001f66;
+  --gw-blue-800: #002a85;
+  --gw-blue-700: #00309b;
+  --gw-blue-600: #1a4fb8;
+  --gw-blue-500: #3b6fd4;
+  --gw-blue-400: #6b95e6;
+  --gw-blue-300: #a3c0f5;
+  --gw-blue-200: #cfe0fc;
+  --gw-blue-100: #e8f0ff;
+  --gw-blue-50: #f3f7ff;
+
+  --gw-radius-sm: 10px;
+  --gw-radius-md: 16px;
+  --gw-radius-lg: 24px;
+  --gw-font: 'Vazirmatn Variable', 'Vazirmatn', system-ui, 'Segoe UI', Tahoma, sans-serif;
+
+  /* Light theme (default) */
+  --gw-bg: #eef4ff;
+  --gw-bg-gradient: radial-gradient(120% 90% at 12% 0%, #dce9ff 0%, transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, #d3e2ff 0%, transparent 60%), linear-gradient(160deg, #f8fbff 0%, #e7f0ff 100%);
+  --gw-text: #0a1a3d;
+  --gw-text-muted: #43577f;
+  --gw-border: rgba(0, 48, 155, 0.16);
+  --gw-surface: rgba(255, 255, 255, 0.74);
+  --gw-surface-strong: rgba(255, 255, 255, 0.94);
+  --gw-shadow: 0 18px 40px rgba(0, 31, 102, 0.12);
+  --gw-accent: var(--gw-blue-700);
+  --gw-accent-soft: var(--gw-blue-100);
+  --gw-on-accent: #ffffff;
+  --gw-sim-bg: rgba(255, 244, 214, 0.9);
+  --gw-sim-border: rgba(154, 103, 0, 0.35);
+  --gw-sim-text: #6b4300;
+  --gw-focus: var(--gw-blue-500);
+}
+
+:root[data-theme='dark'] {
+  --gw-bg: #060d1f;
+  --gw-bg-gradient: radial-gradient(120% 90% at 12% 0%, #0d2455 0%, transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, #0a1d4a 0%, transparent 60%), linear-gradient(160deg, #081127 0%, #060d1f 100%);
+  --gw-text: #edf3ff;
+  --gw-text-muted: #a9bce0;
+  --gw-border: rgba(163, 192, 245, 0.2);
+  --gw-surface: rgba(16, 34, 76, 0.58);
+  --gw-surface-strong: rgba(14, 28, 64, 0.92);
+  --gw-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  --gw-accent: var(--gw-blue-400);
+  --gw-accent-soft: rgba(59, 111, 212, 0.22);
+  --gw-on-accent: #04102c;
+  --gw-sim-bg: rgba(58, 44, 10, 0.85);
+  --gw-sim-border: rgba(240, 196, 92, 0.4);
+  --gw-sim-text: #ffe1a3;
+  --gw-focus: var(--gw-blue-300);
+}
+
+/* Graphics tiers: glass blur costs GPU time. Low tier uses solid glass look without blur. */
+:root,
+:root[data-tier='medium'] {
+  --gw-blur: 10px;
+  --gw-glass-saturate: 130%;
+}
+
+:root[data-tier='high'] {
+  --gw-blur: 22px;
+  --gw-glass-saturate: 150%;
+}
+
+:root[data-tier='low'] {
+  --gw-blur: 0px;
+  --gw-glass-saturate: 100%;
+  --gw-surface: var(--gw-surface-strong);
+  --gw-shadow: 0 8px 20px rgba(0, 31, 102, 0.1);
+}
+
+:root[data-theme='dark'][data-tier='low'] {
+  --gw-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

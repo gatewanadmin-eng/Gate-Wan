@@ -1,5 +1,5 @@
 # Gate Wan — پرامپت فاز ۱ (نسخه نهایی)
-شعار: «شبکه خدمات دیجیتال» · شناسه: `com.gatewan.gatewan` · مخزن: https://github.com/gatewanadmin-eng/Gate-Wan
+شعار: «دروازه خدمات دیجیتال» · شناسه: `com.gatewan.gatewan` · مخزن: https://github.com/gatewanadmin-eng/Gate-Wan
 
 ## ۰) روش کار (اجباری)
 - این فایل را در `docs/PROMPT.md` ذخیره کن. در هر درخواست **فقط یک مرحله** از بخش ۱۳ را بساز و بدون تأیید مالک جلو نرو.

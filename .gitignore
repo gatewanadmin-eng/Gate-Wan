@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+.DS_Store
+/secrets/
+src-tauri/target/
+src-tauri/gen/
+/freebuff-sites-build/
