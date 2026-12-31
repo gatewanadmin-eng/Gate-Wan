@@ -154,20 +154,20 @@ fn decode_image(b64: &str) -> Result<image::DynamicImage, String> {
 fn has_face(session: &mut ort::session::Session, img: &image::DynamicImage) -> Result<bool, String> {
     // Preprocess to 640x640 RGB float.
     let resized = img.resize_exact(640, 640, image::imageops::FilterType::Triangle);
-    let mut input = ndarray::Array4::<f32>::zeros((1, 3, 640, 640));
+    let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, 640usize, 640usize));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
         input[[0, 0, y as usize, x as usize]] = px[0] as f32;
         input[[0, 1, y as usize, x as usize]] = px[1] as f32;
         input[[0, 2, y as usize, x as usize]] = px[2] as f32;
     }
     let outputs = session
-        .run(ort::inputs![ort::value::TensorRef::from_array_view(&input).map_err(|e| e.to_string())?])
+        .run(ort::inputs![ort::value::TensorRef::from_array_view(input.view()).map_err(|e| e.to_string())?])
         .map_err(|e| e.to_string())?;
     // YuNet outputs: number of faces in first output (shape [1,1]) or boxes.
     // We treat any non-empty detection as a face.
     for (_name, val) in outputs.iter() {
-        if let Ok(arr) = val.try_extract_tensor::<f32>() {
-            if !arr.is_empty() {
+        if let Ok((_, data)) = val.try_extract_tensor::<f32>() {
+            if !data.is_empty() {
                 return Ok(true);
             }
         }
@@ -177,27 +177,27 @@ fn has_face(session: &mut ort::session::Session, img: &image::DynamicImage) -> R
 
 fn embed_face(session: &mut ort::session::Session, img: &image::DynamicImage) -> Result<Vec<f32>, String> {
     let resized = img.resize_exact(112, 112, image::imageops::FilterType::Triangle);
-    let mut input = ndarray::Array4::<f32>::zeros((1, 3, 112, 112));
+    let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, 112usize, 112usize));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
         input[[0, 0, y as usize, x as usize]] = (px[0] as f32 - 127.5) / 128.0;
         input[[0, 1, y as usize, x as usize]] = (px[1] as f32 - 127.5) / 128.0;
         input[[0, 2, y as usize, x as usize]] = (px[2] as f32 - 127.5) / 128.0;
     }
     let outputs = session
-        .run(ort::inputs![ort::value::TensorRef::from_array_view(&input).map_err(|e| e.to_string())?])
+        .run(ort::inputs![ort::value::TensorRef::from_array_view(input.view()).map_err(|e| e.to_string())?])
         .map_err(|e| e.to_string())?;
     for (_name, val) in outputs.iter() {
-        if let Ok(arr) = val.try_extract_tensor::<f32>() {
-            return Ok(arr.iter().copied().collect());
+        if let Ok((_, data)) = val.try_extract_tensor::<f32>() {
+            return Ok(data.to_vec());
         }
     }
     Err("No embedding output".to_string())
 }
 
 fn spoof_score(session: &mut ort::session::Session, img: &image::DynamicImage, scale: f32) -> Result<f32, String> {
-    let size = 80;
+    let size: usize = 80;
     let resized = img.resize_exact(size, size, image::imageops::FilterType::Triangle);
-    let mut input = ndarray::Array4::<f32>::zeros((1, 3, size, size));
+    let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, size, size));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
         input[[0, 0, y as usize, x as usize]] = px[0] as f32 / 255.0;
         input[[0, 1, y as usize, x as usize]] = px[1] as f32 / 255.0;
@@ -205,11 +205,11 @@ fn spoof_score(session: &mut ort::session::Session, img: &image::DynamicImage, s
     }
     let _ = scale;
     let outputs = session
-        .run(ort::inputs![ort::value::TensorRef::from_array_view(&input).map_err(|e| e.to_string())?])
+        .run(ort::inputs![ort::value::TensorRef::from_array_view(input.view()).map_err(|e| e.to_string())?])
         .map_err(|e| e.to_string())?;
     for (_name, val) in outputs.iter() {
-        if let Ok(arr) = val.try_extract_tensor::<f32>() {
-            if let Some(v) = arr.iter().next() {
+        if let Ok((_, data)) = val.try_extract_tensor::<f32>() {
+            if let Some(v) = data.first() {
                 return Ok(*v);
             }
         }
