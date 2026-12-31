@@ -173,7 +173,8 @@ pub fn verify_face(app: AppHandle, reference_b64: String, live_b64: String) -> R
         .map_err(|e| e.to_string())?;
     let l1 = spoof_score(&mut m1, &live_img, 2.7)?;
     let l2 = spoof_score(&mut m2, &live_img, 4.0)?;
-    let liveness = ((l1 + l2) / 2.0) > 0.5;
+    // MiniFASNet outputs spoof probability (class 0); live when below 0.5.
+    let liveness = ((l1 + l2) / 2.0) < 0.5;
 
     let matched = score >= 0.363 && liveness;
     let message = if matched {
@@ -227,9 +228,9 @@ fn embed_face(session: &mut ort::session::Session, img: &image::DynamicImage) ->
     let resized = img.resize_exact(112u32, 112u32, image::imageops::FilterType::Triangle);
     let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, 112usize, 112usize));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
-        input[[0, 0, y as usize, x as usize]] = (px[0] as f32 - 127.5) / 128.0;
+        input[[0, 0, y as usize, x as usize]] = (px[2] as f32 - 127.5) / 128.0;
         input[[0, 1, y as usize, x as usize]] = (px[1] as f32 - 127.5) / 128.0;
-        input[[0, 2, y as usize, x as usize]] = (px[2] as f32 - 127.5) / 128.0;
+        input[[0, 2, y as usize, x as usize]] = (px[0] as f32 - 127.5) / 128.0;
     }
     let outputs = session
         .run(ort::inputs![ort::value::TensorRef::from_array_view(input.view()).map_err(|e| e.to_string())?])
@@ -247,9 +248,10 @@ fn spoof_score(session: &mut ort::session::Session, img: &image::DynamicImage, s
     let resized = img.resize_exact(size as u32, size as u32, image::imageops::FilterType::Triangle);
     let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, size, size));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
-        input[[0, 0, y as usize, x as usize]] = px[0] as f32 / 255.0;
-        input[[0, 1, y as usize, x as usize]] = px[1] as f32 / 255.0;
-        input[[0, 2, y as usize, x as usize]] = px[2] as f32 / 255.0;
+        // BGR order, normalized like OpenCV-trained Silent-Face models.
+        input[[0, 0, y as usize, x as usize]] = (px[2] as f32 - 127.5) / 128.0;
+        input[[0, 1, y as usize, x as usize]] = (px[1] as f32 - 127.5) / 128.0;
+        input[[0, 2, y as usize, x as usize]] = (px[0] as f32 - 127.5) / 128.0;
     }
     let _ = scale;
     let outputs = session
