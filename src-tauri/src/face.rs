@@ -153,7 +153,7 @@ fn decode_image(b64: &str) -> Result<image::DynamicImage, String> {
 
 fn has_face(session: &mut ort::session::Session, img: &image::DynamicImage) -> Result<bool, String> {
     // Preprocess to 640x640 RGB float.
-    let resized = img.resize_exact(640, 640, image::imageops::FilterType::Triangle);
+    let resized = img.resize_exact(640u32, 640u32, image::imageops::FilterType::Triangle);
     let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, 640usize, 640usize));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
         input[[0, 0, y as usize, x as usize]] = px[0] as f32;
@@ -176,7 +176,7 @@ fn has_face(session: &mut ort::session::Session, img: &image::DynamicImage) -> R
 }
 
 fn embed_face(session: &mut ort::session::Session, img: &image::DynamicImage) -> Result<Vec<f32>, String> {
-    let resized = img.resize_exact(112, 112, image::imageops::FilterType::Triangle);
+    let resized = img.resize_exact(112u32, 112u32, image::imageops::FilterType::Triangle);
     let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, 112usize, 112usize));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
         input[[0, 0, y as usize, x as usize]] = (px[0] as f32 - 127.5) / 128.0;
@@ -196,7 +196,7 @@ fn embed_face(session: &mut ort::session::Session, img: &image::DynamicImage) ->
 
 fn spoof_score(session: &mut ort::session::Session, img: &image::DynamicImage, scale: f32) -> Result<f32, String> {
     let size: usize = 80;
-    let resized = img.resize_exact(size, size, image::imageops::FilterType::Triangle);
+    let resized = img.resize_exact(size as u32, size as u32, image::imageops::FilterType::Triangle);
     let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, size, size));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
         input[[0, 0, y as usize, x as usize]] = px[0] as f32 / 255.0;
