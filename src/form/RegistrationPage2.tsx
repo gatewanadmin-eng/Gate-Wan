@@ -98,14 +98,6 @@ export default function RegistrationPage2({ onBack, onNext, initialValue, onChan
   const [form, setForm] = useState<Page2Form>(initialValue ?? EMPTY_PAGE2);
   const [errors, setErrors] = useState<Page2ErrorKey[]>([]);
   const initializedRef = useRef(false);
-  useEffect(() => {
-    if (!initializedRef.current && initialValue) {
-      setForm(initialValue);
-      setGregorianText(initialValue.birthDate ?? '');
-      setSolarText(initialValue.birthDate ? gregorianToJalali(initialValue.birthDate) ?? '' : '');
-      initializedRef.current = true;
-    }
-  }, [initialValue]);
   const [validated, setValidated] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -114,6 +106,14 @@ export default function RegistrationPage2({ onBack, onNext, initialValue, onChan
   const [solarText, setSolarText] = useState(
     initialValue?.birthDate ? gregorianToJalali(initialValue.birthDate) ?? '' : '',
   );
+  useEffect(() => {
+    if (!initializedRef.current && initialValue) {
+      setForm(initialValue);
+      setGregorianText(initialValue.birthDate ?? '');
+      setSolarText(initialValue.birthDate ? gregorianToJalali(initialValue.birthDate) ?? '' : '');
+      initializedRef.current = true;
+    }
+  }, [initialValue]);
 
   const under18 = isUnder18(form.birthDate);
 
