@@ -811,3 +811,112 @@ button {
   color: var(--gw-text-muted);
   font-size: 0.88rem;
 }
+
+/* ---------- Page 3: guide and model status ---------- */
+.gw-guide {
+  padding: 14px 16px;
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius-md);
+  background: var(--gw-surface);
+  margin-bottom: 14px;
+}
+
+.gw-guide-title {
+  margin: 0 0 8px;
+  font-weight: 800;
+  color: var(--gw-text);
+}
+
+.gw-guide-list {
+  margin: 0;
+  padding-inline-start: 20px;
+  color: var(--gw-text-muted);
+  display: grid;
+  gap: 6px;
+}
+
+.gw-model-status {
+  margin-top: 10px;
+}
+
+.gw-model-summary {
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: var(--gw-radius-sm);
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+
+.gw-model-summary.gw-model-ok {
+  background: rgba(30, 132, 73, 0.12);
+  border-color: rgba(30, 132, 73, 0.35);
+  color: #1e8449;
+}
+
+.gw-model-summary.gw-model-bad {
+  background: rgba(179, 38, 30, 0.1);
+  border-color: rgba(179, 38, 30, 0.35);
+  color: var(--gw-danger);
+}
+
+.gw-model-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.gw-model-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface-strong);
+}
+
+.gw-model-badge {
+  font-weight: 800;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  border: 1px solid transparent;
+}
+
+.gw-model-ok .gw-model-badge {
+  background: rgba(30, 132, 73, 0.14);
+  color: #1e8449;
+  border-color: rgba(30, 132, 73, 0.35);
+}
+
+.gw-model-bad .gw-model-badge {
+  background: rgba(179, 38, 30, 0.12);
+  color: var(--gw-danger);
+  border-color: rgba(179, 38, 30, 0.35);
+}
+
+.gw-model-missing .gw-model-badge {
+  background: rgba(150, 120, 60, 0.16);
+  color: var(--gw-sim-text);
+  border-color: var(--gw-sim-border);
+}
+
+.gw-model-name {
+  flex: 1 1 220px;
+  min-width: 0;
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--gw-text-muted);
+  font-size: 0.85rem;
+}
+
+.gw-model-size {
+  color: var(--gw-text-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}

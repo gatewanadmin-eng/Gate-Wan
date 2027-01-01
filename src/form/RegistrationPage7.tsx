@@ -62,6 +62,7 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [savedPath, setSavedPath] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [copiedPublics, setCopiedPublics] = useState(false);
   const [savedPublics, setSavedPublics] = useState(false);
 
@@ -114,20 +115,17 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
     }
   };
 
+  // Returns: a path on success, '' for a browser download (no Tauri), null when the user cancels.
   const saveText = async (content: string, filename: string): Promise<string | null> => {
     const invoke = tauriInvoke();
     if (invoke) {
-      try {
-        const path = await invoke('plugin:dialog|save', {
-          options: { defaultPath: filename, filters: [{ name: 'Text', extensions: ['txt'] }] },
-        });
-        if (typeof path === 'string' && path) {
-          await invoke('save_text_file', { path, content });
-          return path;
-        }
-      } catch {
-        // fall through to browser download
-      }
+      const selected = await invoke('plugin:dialog|save', {
+        options: { defaultPath: filename, filters: [{ name: 'Text', extensions: ['txt'] }] },
+      });
+      if (selected === null || selected === undefined) return null;
+      const path = String(selected);
+      await invoke('save_text_file', { path, content });
+      return path;
     }
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
@@ -138,7 +136,7 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    return null;
+    return '';
   };
 
   const handleSaveFile = async () => {
@@ -150,10 +148,16 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
       `ML-DSA-65: ${form.mldsa65Public}`,
       `ML-KEM-768: ${form.mlkem768Public}`,
     ].join('\n');
-    const path = await saveText(content, 'gatewan-recovery.txt');
-    setSavedPath(path);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 4000);
+    setSaveError(null);
+    try {
+      const path = await saveText(content, 'gatewan-recovery.txt');
+      if (path === null) return;
+      setSavedPath(path || null);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 4000);
+    } catch {
+      setSaveError(t('form.page7.saveError'));
+    }
   };
 
   const publicsText = () =>
@@ -175,9 +179,15 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
   };
 
   const handleSavePublics = async () => {
-    await saveText(publicsText(), 'gatewan-public-keys.txt');
-    setSavedPublics(true);
-    setTimeout(() => setSavedPublics(false), 4000);
+    setSaveError(null);
+    try {
+      const path = await saveText(publicsText(), 'gatewan-public-keys.txt');
+      if (path === null) return;
+      setSavedPublics(true);
+      setTimeout(() => setSavedPublics(false), 4000);
+    } catch {
+      setSaveError(t('form.page7.saveError'));
+    }
   };
 
   const handleNext = () => {
@@ -227,7 +237,8 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
                 <button type="button" className="gw-btn" onClick={handleSaveFile}>{t('form.page7.saveFile')}</button>
               </div>
               {copied ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
-              {saved ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}{savedPath ? `: ${savedPath}` : ''}</p> : null}
+              {saved ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}{savedPath && !savedPath.startsWith('content://') ? `: ${savedPath}` : ''}</p> : null}
+              {saveError ? <p className="gw-error" role="alert">{saveError}</p> : null}
             </div>
 
             <div className="gw-field">
@@ -242,6 +253,7 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
               </div>
               {copiedPublics ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
               {savedPublics ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}</p> : null}
+              {saveError ? <p className="gw-error" role="alert">{saveError}</p> : null}
             </div>
           </>
         ) : null}

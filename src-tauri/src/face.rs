@@ -420,9 +420,10 @@ fn embed_face(
     let resized = img.resize_exact(112u32, 112u32, image::imageops::FilterType::Triangle);
     let mut input = ndarray::Array4::<f32>::zeros((1usize, 3usize, 112usize, 112usize));
     for (x, y, px) in resized.to_rgb8().enumerate_pixels() {
-        input[[0, 0, y as usize, x as usize]] = (px[2] as f32 - 127.5) / 128.0;
-        input[[0, 1, y as usize, x as usize]] = (px[1] as f32 - 127.5) / 128.0;
-        input[[0, 2, y as usize, x as usize]] = (px[0] as f32 - 127.5) / 128.0;
+        // SFace ONNX model expects raw [0,255] BGR input (not normalized).
+        input[[0, 0, y as usize, x as usize]] = px[2] as f32; // B
+        input[[0, 1, y as usize, x as usize]] = px[1] as f32; // G
+        input[[0, 2, y as usize, x as usize]] = px[0] as f32; // R
     }
     let outputs = session
         .run(ort::inputs![ort::value::TensorRef::from_array_view(

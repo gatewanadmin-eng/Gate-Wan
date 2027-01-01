@@ -259,6 +259,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
 
   // eslint-disable-next-line react-hooks/purity
   const locked = Date.now() < lockoutUntil;
+  const modelsAllOk = modelFiles ? modelFiles.length > 0 && modelFiles.every((f) => f.present && f.hash_ok) : false;
 
   return (
     <main className="gw-main gw-form-main">
@@ -275,6 +276,16 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
           <div className="gw-progress" role="progressbar" aria-valuemin={1} aria-valuemax={TOTAL_PAGES} aria-valuenow={3} aria-label={pageLabel}>
             <div className="gw-progress-bar" style={{ width: `${(3 / TOTAL_PAGES) * 100}%` }} />
           </div>
+        </div>
+
+        <div className="gw-guide">
+          <p className="gw-guide-title">{t('form.page3.guideTitle')}</p>
+          <ol className="gw-guide-list">
+            <li>{t('form.page3.step1')}</li>
+            <li>{t('form.page3.step2')}</li>
+            <li>{t('form.page3.step3')}</li>
+            <li>{t('form.page3.step4')}</li>
+          </ol>
         </div>
 
         {modelsPresent === false ? (
@@ -310,13 +321,30 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
         <div className="gw-field">
           <button type="button" className="gw-btn" onClick={checkModelFiles}>{t('form.page3.checkFiles')}</button>
           {modelFiles ? (
-            <ul className="gw-hint" role="status" style={{ margin: 0, paddingInlineStart: 20 }}>
-              {modelFiles.map((f) => (
-                <li key={f.name} dir="ltr" style={{ wordBreak: 'break-all' }}>
-                  {f.name} — {f.present ? (f.hash_ok ? t('form.page3.fileOk') : t('form.page3.fileBad')) : t('form.page3.fileMissing')} ({(f.size / 1024).toFixed(1)} KB)
-                </li>
-              ))}
-            </ul>
+            <div className="gw-model-status" role="status">
+              <p className={`gw-model-summary ${modelsAllOk ? 'gw-model-ok' : 'gw-model-bad'}`}>
+                {modelsAllOk ? t('form.page3.allOk') : t('form.page3.someBad')}
+              </p>
+              <ul className="gw-model-list">
+                {modelFiles.map((f) => {
+                  const state = !f.present ? 'missing' : f.hash_ok ? 'ok' : 'bad';
+                  return (
+                    <li key={f.name} className={`gw-model-item gw-model-${state}`}>
+                      <span className="gw-model-badge">
+                        <span aria-hidden="true">{state === 'ok' ? '✓' : state === 'bad' ? '✕' : '!'}</span>{' '}
+                        {state === 'ok'
+                          ? t('form.page3.fileOk')
+                          : state === 'bad'
+                            ? t('form.page3.fileBad')
+                            : t('form.page3.fileMissing')}
+                      </span>
+                      <span className="gw-model-name" dir="ltr">{f.name}</span>
+                      <span className="gw-model-size">{(f.size / 1024).toFixed(1)} KB</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           ) : null}
         </div>
 
