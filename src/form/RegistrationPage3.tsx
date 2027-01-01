@@ -15,6 +15,31 @@ type Challenge = (typeof CHALLENGES)[number];
 const LOCKOUT_KEY = 'gw_face_lockout';
 const ATTEMPTS_KEY = 'gw_face_attempts';
 
+type DownloadStatus = 'downloading' | 'done' | 'skipped';
+
+interface DownloadEntry {
+  status: DownloadStatus;
+  percent: number;
+  downloaded: number;
+  total: number;
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3.2 8.4 6.6 11.6 12.8 4.6" />
+    </svg>
+  );
+}
+
+function CrossIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 4 12 12M12 4 4 12" />
+    </svg>
+  );
+}
+
 function tauri(): ((command: string, args?: Record<string, unknown>) => Promise<unknown>) | null {
   const tauriObj = (window as unknown as { __TAURI__?: { core?: { invoke?: unknown } } }).__TAURI__;
   const invoke = tauriObj?.core?.invoke;
@@ -37,10 +62,9 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const [verifying, setVerifying] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [modelsPresent, setModelsPresent] = useState<boolean | null>(null);
-  const [modelsDir, setModelsDir] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState<{ file: string; percent: number; downloaded: number; total: number } | null>(null);
-  const [fileStatuses, setFileStatuses] = useState<Record<string, string>>({});
+  const [downloads, setDownloads] = useState<Record<string, DownloadEntry>>({});
+  const [downloadCounts, setDownloadCounts] = useState<{ index: number; total: number } | null>(null);
   const [modelFiles, setModelFiles] = useState<Array<{ name: string; size: number; present: boolean; hash_ok: boolean }> | null>(null);
   const [lockoutUntil, setLockoutUntil] = useState<number>(() => {
     try {
@@ -77,12 +101,6 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
       setModelsPresent(Boolean(present));
     } catch {
       setModelsPresent(false);
-    }
-    try {
-      const dir = await invoke('face_models_dir');
-      if (typeof dir === 'string') setModelsDir(dir);
-    } catch {
-      // ignore
     }
   };
 
@@ -155,22 +173,44 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     const invoke = tauri();
     if (!invoke) return;
     setDownloading(true);
-    setDownloadProgress(null);
-    setFileStatuses({});
+    setDownloads({});
+    setDownloadCounts(null);
     const tauriObj = (window as unknown as { __TAURI__?: { event?: { listen?: unknown } } }).__TAURI__;
     const listen = tauriObj?.event?.listen;
     let unlisten: (() => void) | null = null;
     if (typeof listen === 'function') {
       unlisten = (await (listen as (event: string, cb: (e: { payload: unknown }) => void) => Promise<() => void>)('face-model-progress', (e) => {
-        const p = e.payload as { file: string; percent: number; downloaded: number; total: number; done: boolean; hashOk: boolean; status?: string };
-        setDownloadProgress({ file: p.file, percent: p.percent, downloaded: p.downloaded, total: p.total });
-        const status = p.status ?? (p.done ? (p.hashOk ? 'done' : 'downloading') : 'downloading');
-        setFileStatuses((prev) => ({ ...prev, [p.file]: status }));
+        const p = e.payload as {
+          file: string;
+          fileIndex?: number;
+          totalFiles?: number;
+          percent: number;
+          downloaded: number;
+          total: number;
+          done: boolean;
+          hashOk: boolean;
+          status?: string;
+        };
+        if (typeof p.fileIndex === 'number' && typeof p.totalFiles === 'number') {
+          setDownloadCounts({ index: p.fileIndex + 1, total: p.totalFiles });
+        }
+        const status: DownloadStatus =
+          p.status === 'skipped' ? 'skipped' : p.status === 'done' || (p.done && p.hashOk) ? 'done' : 'downloading';
+        setDownloads((prev) => {
+          const old = prev[p.file];
+          // Keep a finished file finished if a late progress event arrives.
+          if (old && old.status !== 'downloading' && status === 'downloading') return prev;
+          return {
+            ...prev,
+            [p.file]: { status, percent: p.percent, downloaded: p.downloaded, total: p.total },
+          };
+        });
       })) as () => void;
     }
     try {
       await invoke('download_face_models');
       setModelsPresent(true);
+      await checkModelFiles();
     } catch (e) {
       setMessage(String(e));
     } finally {
@@ -260,6 +300,17 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   // eslint-disable-next-line react-hooks/purity
   const locked = Date.now() < lockoutUntil;
   const modelsAllOk = modelFiles ? modelFiles.length > 0 && modelFiles.every((f) => f.present && f.hash_ok) : false;
+  const downloadEntries = Object.entries(downloads);
+  const overallPercent = downloadEntries.length
+    ? downloadEntries.reduce((sum, [, entry]) => sum + (entry.status === 'downloading' ? entry.percent : 100), 0) /
+      downloadEntries.length
+    : 0;
+  const downloadLabel = (status: DownloadStatus): string =>
+    status === 'skipped'
+      ? t('form.page3.modelSkipped')
+      : status === 'done'
+        ? t('form.page3.modelDone')
+        : t('form.page3.modelDownloading');
 
   return (
     <main className="gw-main gw-form-main">
@@ -293,29 +344,57 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
             <button type="button" className="gw-btn gw-btn-primary" onClick={downloadModels} disabled={downloading}>
               {downloading ? t('form.page3.downloading') : t('form.page3.download')}
             </button>
-            {modelsDir ? (
-              <p className="gw-hint" role="status" dir="ltr" style={{ wordBreak: 'break-all' }}>
-                {modelsDir}
-              </p>
-            ) : null}
-            {downloading && downloadProgress ? (
-              <p className="gw-hint" role="status">
-                {downloadProgress.file} — {downloadProgress.percent.toFixed(1)}% ({(downloadProgress.downloaded / 1024).toFixed(1)} KB / {(downloadProgress.total / 1024).toFixed(1)} KB)
-              </p>
-            ) : null}
-            {Object.keys(fileStatuses).length > 0 ? (
-              <ul className="gw-hint" role="status" style={{ margin: 0, paddingInlineStart: 20 }}>
-                {Object.entries(fileStatuses).map(([file, status]) => (
-                  <li key={file} dir="ltr" style={{ wordBreak: 'break-all' }}>
-                    {file} — {status === 'skipped' ? t('form.page3.modelSkipped') : status === 'done' ? t('form.page3.modelDone') : t('form.page3.modelDownloading')}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
         ) : null}
         {modelsPresent === null ? (
           <p className="gw-hint" role="status">{t('common.loading')}</p>
+        ) : null}
+        {downloading || downloadEntries.length > 0 ? (
+          <div className="gw-download" role="status" aria-live="polite">
+            <div className="gw-download-head">
+              <span className="gw-download-title">
+                {downloading ? t('form.page3.downloading') : t('form.page3.downloadComplete')}
+              </span>
+              {downloadCounts ? (
+                <span className="gw-download-count" dir="ltr">
+                  {downloadCounts.index} / {downloadCounts.total}
+                </span>
+              ) : null}
+            </div>
+            <div
+              className="gw-progress gw-download-progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(overallPercent)}
+            >
+              <div
+                className="gw-progress-bar"
+                style={{ width: `${Math.max(0, Math.min(100, overallPercent))}%` }}
+              />
+            </div>
+            <ul className="gw-dl-list">
+              {downloadEntries.map(([file, entry]) => (
+                <li key={file} className={`gw-dl-item gw-dl-${entry.status}`}>
+                  <span className="gw-dl-badge">
+                    {entry.status === 'downloading' ? null : <CheckIcon />}
+                    {downloadLabel(entry.status)}
+                  </span>
+                  <span className="gw-dl-name" dir="ltr">{file}</span>
+                  <span className="gw-dl-meta" dir="ltr">
+                    {entry.status === 'downloading'
+                      ? `${entry.percent.toFixed(1)}%`
+                      : `${(entry.downloaded / 1024).toFixed(1)} KB`}
+                  </span>
+                  {entry.status === 'downloading' ? (
+                    <span className="gw-dl-bar" aria-hidden="true">
+                      <span style={{ width: `${Math.max(0, Math.min(100, entry.percent))}%` }} />
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : null}
 
         <div className="gw-field">
@@ -331,11 +410,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
                   return (
                     <li key={f.name} className={`gw-model-item gw-model-${state}`}>
                       <span className="gw-model-badge">
-                        {state === 'ok' ? (
-                          <span aria-hidden="true">✓ </span>
-                        ) : state === 'bad' ? (
-                          <span aria-hidden="true">✕ </span>
-                        ) : null}
+                        {state === 'ok' ? <CheckIcon /> : state === 'bad' ? <CrossIcon /> : null}
                         {state === 'ok'
                           ? t('form.page3.fileOk')
                           : state === 'bad'

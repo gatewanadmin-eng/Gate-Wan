@@ -49,7 +49,9 @@ export async function locate(): Promise<LocateOutcome> {
     try {
       const geo = await import('@tauri-apps/plugin-geolocation');
       let permissions = await geo.checkPermissions();
-      if (permissions.location === 'prompt' || permissions.location === 'prompt-with-rationale') {
+      if (permissions.location !== 'granted') {
+        // Always ask the system for location permission. Android shows its own
+        // permission dialog so the user never has to open settings by hand.
         permissions = await geo.requestPermissions(['location']);
       }
       if (permissions.location !== 'granted') return { ok: false, reason: 'denied' };

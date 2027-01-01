@@ -933,23 +933,34 @@ button {
 }
 
 .gw-model-item {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 8px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--gw-border);
   border-radius: var(--gw-radius-sm);
   background: var(--gw-surface-strong);
 }
 
-.gw-model-badge {
+.gw-model-badge,
+.gw-dl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-weight: 800;
   white-space: nowrap;
   border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 0.85rem;
+  padding: 3px 10px;
+  font-size: 0.82rem;
+  line-height: 1.5;
   border: 1px solid transparent;
+}
+
+.gw-model-badge svg,
+.gw-dl-badge svg {
+  flex: none;
+  display: block;
 }
 
 .gw-model-ok .gw-model-badge {
@@ -971,7 +982,6 @@ button {
 }
 
 .gw-model-name {
-  flex: 1 1 220px;
   min-width: 0;
   direction: ltr;
   text-align: left;
@@ -984,6 +994,122 @@ button {
   color: var(--gw-text-muted);
   font-size: 0.85rem;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Page 3: download panel ---------- */
+
+.gw-download {
+  margin: 4px 0 14px;
+  padding: 14px;
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius-md);
+  background: var(--gw-surface-strong);
+  display: grid;
+  gap: 10px;
+}
+
+.gw-download-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.gw-download-title {
+  font-weight: 800;
+  color: var(--gw-text);
+}
+
+.gw-download-count {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gw-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gw-download-progress {
+  width: 100%;
+}
+
+.gw-dl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.gw-dl-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+}
+
+.gw-dl-done .gw-dl-badge,
+.gw-dl-skipped .gw-dl-badge {
+  background: rgba(30, 132, 73, 0.14);
+  color: #1e8449;
+  border-color: rgba(30, 132, 73, 0.35);
+}
+
+.gw-dl-downloading .gw-dl-badge {
+  background: var(--gw-accent-soft);
+  color: var(--gw-accent);
+  border-color: var(--gw-border);
+}
+
+.gw-dl-name {
+  min-width: 0;
+  direction: ltr;
+  text-align: left;
+  overflow-wrap: anywhere;
+  color: var(--gw-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.gw-dl-meta {
+  color: var(--gw-text-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gw-dl-bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--gw-accent-soft);
+  overflow: hidden;
+}
+
+.gw-dl-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gw-accent);
+  transition: width 160ms ease;
+}
+
+@media (max-width: 440px) {
+  .gw-model-item,
+  .gw-dl-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .gw-model-badge,
+  .gw-dl-badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 
 /* ---------- Page 2: document cards ---------- */

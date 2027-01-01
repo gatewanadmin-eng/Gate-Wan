@@ -80,9 +80,9 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
   const [loaded, setLoaded] = useState(false);
   const [mapError, setMapError] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [gpsProblem, setGpsProblem] = useState<'denied' | 'disabled' | 'error' | null>(null);
+  const [locateError, setLocateError] = useState(false);
 
-  const handleLocateRef = useRef<() => Promise<void>>(async () => {});
+  const handleLocateRef = useRef<(fromReturn: boolean) => Promise<void>>(async () => {});
 
   useEffect(() => {
     variantRef.current = variant;
@@ -165,7 +165,7 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
       waitingForGpsRef.current = false;
       if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
       retryTimerRef.current = window.setTimeout(() => {
-        void handleLocateRef.current();
+        void handleLocateRef.current(true);
       }, 500);
     };
     document.addEventListener('visibilitychange', onReturn);
@@ -177,20 +177,29 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
     };
   }, []);
 
-  const handleLocate = async () => {
+  const handleLocate = async (fromReturn: boolean) => {
     if (locatingRef.current) return;
     locatingRef.current = true;
     setLocating(true);
-    setGpsProblem(null);
+    setLocateError(false);
     try {
       const result = await locate();
       if (result.ok) {
         const point: GeoPoint = { lat: result.lat, lon: result.lon };
         onChangeRef.current(point);
         mapRef.current?.flyTo({ center: [point.lon, point.lat], zoom: 15 });
-      } else {
-        setGpsProblem(result.reason);
+        return;
       }
+      // The phone's GPS is off: open the system location screen automatically,
+      // then find the location again as soon as the user comes back.
+      if (result.reason === 'disabled' && !fromReturn) {
+        const opened = await openLocationSettings();
+        if (opened) {
+          waitingForGpsRef.current = true;
+          return;
+        }
+      }
+      setLocateError(true);
     } finally {
       locatingRef.current = false;
       setLocating(false);
@@ -200,11 +209,6 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
   useEffect(() => {
     handleLocateRef.current = handleLocate;
   });
-
-  const handleOpenGpsSettings = async () => {
-    const opened = await openLocationSettings();
-    if (opened) waitingForGpsRef.current = true;
-  };
 
   return (
     <div className="gw-field">
@@ -226,30 +230,10 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
         </p>
       ) : null}
       <div className="gw-map-actions">
-        <button type="button" className="gw-btn" onClick={() => void handleLocate()} disabled={locating}>
+        <button type="button" className="gw-btn" onClick={() => void handleLocate(false)} disabled={locating}>
           {locating ? t('form.page5.locating') : t('form.page5.useGps')}
         </button>
-        {gpsProblem === 'disabled' ? (
-          <>
-            <p className="gw-error" role="alert">
-              {t('form.page5.gpsDisabled')}
-            </p>
-            <button type="button" className="gw-btn gw-btn-primary" onClick={() => void handleOpenGpsSettings()}>
-              {t('form.page5.turnOnGps')}
-            </button>
-          </>
-        ) : null}
-        {gpsProblem === 'denied' ? (
-          <>
-            <p className="gw-error" role="alert">
-              {t('form.page5.gpsDenied')}
-            </p>
-            <button type="button" className="gw-btn" onClick={() => void handleLocate()} disabled={locating}>
-              {t('form.page5.gpsRetry')}
-            </button>
-          </>
-        ) : null}
-        {gpsProblem === 'error' ? (
+        {locateError ? (
           <p className="gw-error" role="alert">
             {t('form.page5.gpsError')}
           </p>
