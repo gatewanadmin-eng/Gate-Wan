@@ -205,6 +205,53 @@ export function validatePage9(form: Page9Form): Page9ErrorKey[] {
   return errors;
 }
 
+export interface GeoPoint {
+  lat: number;
+  lon: number;
+}
+
+export interface Page5Form {
+  postalCode: string;
+  noPostalCode: boolean;
+  address: string;
+  home: GeoPoint | null;
+  work: GeoPoint | null;
+}
+
+export const EMPTY_PAGE5: Page5Form = {
+  postalCode: '',
+  noPostalCode: false,
+  address: '',
+  home: null,
+  work: null,
+};
+
+export type Page5ErrorKey = 'postalCode' | 'address' | 'home' | 'work';
+
+export function isValidGeoPoint(value: unknown): value is GeoPoint {
+  if (!value || typeof value !== 'object') return false;
+  const point = value as { lat?: unknown; lon?: unknown };
+  return (
+    typeof point.lat === 'number' &&
+    typeof point.lon === 'number' &&
+    Number.isFinite(point.lat) &&
+    Number.isFinite(point.lon) &&
+    point.lat >= -90 &&
+    point.lat <= 90 &&
+    point.lon >= -180 &&
+    point.lon <= 180
+  );
+}
+
+export function validatePage5(form: Page5Form, employed: boolean): Page5ErrorKey[] {
+  const errors: Page5ErrorKey[] = [];
+  if (!form.noPostalCode && !form.postalCode.trim()) errors.push('postalCode');
+  if (!form.address.trim()) errors.push('address');
+  if (!isValidGeoPoint(form.home)) errors.push('home');
+  if (employed && !isValidGeoPoint(form.work)) errors.push('work');
+  return errors;
+}
+
 export interface Page4Form {
   entries: MobileEntry[];
   sameOperator: boolean;

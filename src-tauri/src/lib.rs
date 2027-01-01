@@ -33,6 +33,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_geolocation::init())
         .invoke_handler(tauri::generate_handler![
             crypto::generate_registration_bundle,
             db::save_registration_draft,

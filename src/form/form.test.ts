@@ -8,7 +8,7 @@ import {
   normalizeSearch,
   searchCountries,
 } from './data';
-import { EMPTY_PAGE1, isEmployed, validatePage1 } from './validation';
+import { EMPTY_PAGE1, EMPTY_PAGE5, isEmployed, validatePage1, validatePage5 } from './validation';
 
 describe('countries', () => {
   it('uses all 195 countries from gatewan_job.json with flag, dial code and native name', () => {
@@ -101,5 +101,30 @@ describe('page 1 validation', () => {
     const base = { ...EMPTY_PAGE1, country: 'IR', status: 'employed' as const };
     expect(validatePage1(base)).toEqual(['category', 'job']);
     expect(validatePage1({ ...base, categoryId: 'CAT-01', jobId: 'J-0101' })).toEqual([]);
+  });
+});
+
+describe('page 5 validation', () => {
+  const home = { lat: 35.6892, lon: 51.389 };
+  const work = { lat: 35.7, lon: 51.4 };
+
+  it('empty form reports postal code, address and home location', () => {
+    expect(validatePage5(EMPTY_PAGE5, false)).toEqual(['postalCode', 'address', 'home']);
+  });
+
+  it('"no postal code" removes the postal code requirement', () => {
+    const form = { ...EMPTY_PAGE5, noPostalCode: true, address: 'Street 1', home };
+    expect(validatePage5(form, false)).toEqual([]);
+  });
+
+  it('employed users must also pick a work location', () => {
+    const form = { ...EMPTY_PAGE5, postalCode: '12345', address: 'Street 1', home };
+    expect(validatePage5(form, true)).toEqual(['work']);
+    expect(validatePage5({ ...form, work }, true)).toEqual([]);
+  });
+
+  it('rejects points outside valid coordinates', () => {
+    const form = { ...EMPTY_PAGE5, noPostalCode: true, address: 'Street 1', home: { lat: 200, lon: 10 } };
+    expect(validatePage5(form, false)).toEqual(['home']);
   });
 });
