@@ -524,8 +524,8 @@ fn crop_minifas(
     let ih = img.height() as f32;
     let cx = x + w / 2.0;
     let cy = y + h / 2.0;
-    let mut nw = w * scale;
-    let mut nh = h * scale;
+    let nw = w * scale;
+    let nh = h * scale;
     let mut left = cx - nw / 2.0;
     let mut top = cy - nh / 2.0;
     let mut right = left + nw;
