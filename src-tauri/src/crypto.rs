@@ -12,6 +12,7 @@ const OWNER_SIGNING_PUBLIC_KEY: &str = "GWS1.BnXyPFRXgnmdlP92Bgo39V+Ja4bI1YF/ogP
 
 #[derive(Serialize)]
 pub struct RegistrationBundle {
+    pub private_key: String,
     pub mnemonic: String,
     pub x25519_public: String,
     pub ed25519_public: String,
@@ -95,6 +96,7 @@ pub fn generate_registration_bundle() -> Result<RegistrationBundle, String> {
     let _ = in_out;
 
     Ok(RegistrationBundle {
+        private_key: hex_encode(&entropy),
         mnemonic: phrase,
         x25519_public: hex_encode(x_pub.as_ref()),
         ed25519_public: hex_encode(e_kp.public_key().as_ref()),

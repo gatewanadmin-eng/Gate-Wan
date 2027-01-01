@@ -132,6 +132,7 @@ export interface MobileEntry {
 export type RecoveryMethod = 'id_face' | 'phrase' | 'private_key' | 'social';
 
 export interface Page7Form {
+  privateKey: string;
   mnemonic: string;
   x25519Public: string;
   ed25519Public: string;
@@ -141,6 +142,7 @@ export interface Page7Form {
 }
 
 export const EMPTY_PAGE7: Page7Form = {
+  privateKey: '',
   mnemonic: '',
   x25519Public: '',
   ed25519Public: '',

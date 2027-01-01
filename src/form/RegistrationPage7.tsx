@@ -23,7 +23,7 @@ const SMALL_WORDS = [
   'acoustic', 'acquire', 'across', 'act', 'action', 'actor', 'actress', 'actual',
 ];
 
-function jsFallbackBundle(): { mnemonic: string; x25519Public: string; ed25519Public: string; mldsa65Public: string; mlkem768Public: string } {
+function jsFallbackBundle(): { privateKey: string; mnemonic: string; x25519Public: string; ed25519Public: string; mldsa65Public: string; mlkem768Public: string } {
   const words: string[] = [];
   const buf = new Uint32Array(24);
   crypto.getRandomValues(buf);
@@ -33,7 +33,9 @@ function jsFallbackBundle(): { mnemonic: string; x25519Public: string; ed25519Pu
     crypto.getRandomValues(b);
     return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
   };
+  const privateKey = hex(32);
   return {
+    privateKey,
     mnemonic: words.join(' '),
     x25519Public: hex(32),
     ed25519Public: hex(32),
@@ -61,6 +63,8 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
   const [generating, setGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [copiedPrivate, setCopiedPrivate] = useState(false);
+  const [savedPrivate, setSavedPrivate] = useState(false);
   const [savedPath, setSavedPath] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [copiedPublics, setCopiedPublics] = useState(false);
@@ -75,11 +79,12 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
     setGenerating(true);
     try {
       const invoke = tauriInvoke();
-      let bundle: { mnemonic: string; x25519Public: string; ed25519Public: string; mldsa65Public: string; mlkem768Public: string };
+      let bundle: { privateKey: string; mnemonic: string; x25519Public: string; ed25519Public: string; mldsa65Public: string; mlkem768Public: string };
       if (invoke) {
         const result = await invoke('generate_registration_bundle');
         const r = result as Record<string, unknown>;
         bundle = {
+          privateKey: String(r.private_key ?? r.privateKey ?? ''),
           mnemonic: String(r.mnemonic ?? ''),
           x25519Public: String(r.x25519_public ?? r.x25519Public ?? ''),
           ed25519Public: String(r.ed25519_public ?? r.ed25519Public ?? ''),
@@ -91,6 +96,7 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
       }
       setForm((prev) => ({
         ...prev,
+        privateKey: bundle.privateKey,
         mnemonic: bundle.mnemonic,
         x25519Public: bundle.x25519Public,
         ed25519Public: bundle.ed25519Public,
@@ -137,6 +143,31 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     return '';
+  };
+
+  const handleCopyPrivate = async () => {
+    try {
+      await navigator.clipboard.writeText(form.privateKey);
+      setCopiedPrivate(true);
+      setTimeout(() => {
+        void navigator.clipboard.writeText('').catch(() => undefined);
+        setCopiedPrivate(false);
+      }, 60000);
+    } catch {
+      setCopiedPrivate(false);
+    }
+  };
+
+  const handleSavePrivate = async () => {
+    setSaveError(null);
+    try {
+      const path = await saveText(form.privateKey, 'gatewan-private-key.txt');
+      if (path === null) return;
+      setSavedPrivate(true);
+      setTimeout(() => setSavedPrivate(false), 4000);
+    } catch {
+      setSaveError(t('form.page7.saveError'));
+    }
   };
 
   const handleSaveFile = async () => {
@@ -190,6 +221,9 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
     }
   };
 
+  const compactKey = (value: string): string =>
+    value.length <= 28 ? value : `${value.slice(0, 14)}…${value.slice(-14)}`;
+
   const handleNext = () => {
     const nextErrors = validatePage7(form);
     setErrors(nextErrors);
@@ -224,37 +258,58 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
           </button>
         </div>
 
-        {form.mnemonic ? (
+        {form.privateKey || form.mnemonic || form.x25519Public ? (
           <>
-            <div className="gw-field">
-              <span className="gw-field-label">{t('form.page7.mnemonic')}</span>
-              <p className="gw-hint">{t('form.page7.mnemonic.hint')}</p>
-              <div className="gw-card" style={{ padding: 12, wordBreak: 'break-word' }} dir="ltr">
-                {form.mnemonic}
+            {form.privateKey ? (
+              <div className="gw-field">
+                <span className="gw-field-label">{t('form.page7.privateKey')}</span>
+                <p className="gw-hint">{t('form.page7.privateKey.hint')}</p>
+                <div className="gw-card" style={{ padding: 12, wordBreak: 'break-word' }} dir="ltr">
+                  {form.privateKey}
+                </div>
+                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <button type="button" className="gw-btn" onClick={handleCopyPrivate}>{t('form.page7.copy')}</button>
+                  <button type="button" className="gw-btn" onClick={handleSavePrivate}>{t('form.page7.saveFile')}</button>
+                </div>
+                {copiedPrivate ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
+                {savedPrivate ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}</p> : null}
+                {saveError ? <p className="gw-error" role="alert">{saveError}</p> : null}
               </div>
-              <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                <button type="button" className="gw-btn" onClick={handleCopy}>{t('form.page7.copy')}</button>
-                <button type="button" className="gw-btn" onClick={handleSaveFile}>{t('form.page7.saveFile')}</button>
-              </div>
-              {copied ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
-              {saved ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}{savedPath && !savedPath.startsWith('content://') ? `: ${savedPath}` : ''}</p> : null}
-              {saveError ? <p className="gw-error" role="alert">{saveError}</p> : null}
-            </div>
+            ) : null}
 
-            <div className="gw-field">
-              <span className="gw-field-label">{t('form.page7.publicKeys')}</span>
-              <p className="gw-hint" style={{ wordBreak: 'break-all' }}>X25519: {form.x25519Public}</p>
-              <p className="gw-hint" style={{ wordBreak: 'break-all' }}>Ed25519: {form.ed25519Public}</p>
-              <p className="gw-hint" style={{ wordBreak: 'break-all' }}>ML-DSA-65: {form.mldsa65Public}</p>
-              <p className="gw-hint" style={{ wordBreak: 'break-all' }}>ML-KEM-768: {form.mlkem768Public}</p>
-              <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                <button type="button" className="gw-btn" onClick={handleCopyPublics}>{t('form.page7.copy')}</button>
-                <button type="button" className="gw-btn" onClick={handleSavePublics}>{t('form.page7.saveFile')}</button>
+            {form.mnemonic ? (
+              <div className="gw-field">
+                <span className="gw-field-label">{t('form.page7.mnemonic')}</span>
+                <p className="gw-hint">{t('form.page7.mnemonic.hint')}</p>
+                <div className="gw-card" style={{ padding: 12, wordBreak: 'break-word' }} dir="ltr">
+                  {form.mnemonic}
+                </div>
+                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <button type="button" className="gw-btn" onClick={handleCopy}>{t('form.page7.copy')}</button>
+                  <button type="button" className="gw-btn" onClick={handleSaveFile}>{t('form.page7.saveFile')}</button>
+                </div>
+                {copied ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
+                {saved ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}{savedPath && !savedPath.startsWith('content://') ? `: ${savedPath}` : ''}</p> : null}
+                {saveError ? <p className="gw-error" role="alert">{saveError}</p> : null}
               </div>
-              {copiedPublics ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
-              {savedPublics ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}</p> : null}
-              {saveError ? <p className="gw-error" role="alert">{saveError}</p> : null}
-            </div>
+            ) : null}
+
+            {form.x25519Public ? (
+              <div className="gw-field">
+                <span className="gw-field-label">{t('form.page7.publicKeys')}</span>
+                <p className="gw-hint" style={{ wordBreak: 'break-all' }}>X25519: {compactKey(form.x25519Public)}</p>
+                <p className="gw-hint" style={{ wordBreak: 'break-all' }}>Ed25519: {compactKey(form.ed25519Public)}</p>
+                <p className="gw-hint" style={{ wordBreak: 'break-all' }}>ML-DSA-65: {compactKey(form.mldsa65Public)}</p>
+                <p className="gw-hint" style={{ wordBreak: 'break-all' }}>ML-KEM-768: {compactKey(form.mlkem768Public)}</p>
+                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <button type="button" className="gw-btn" onClick={handleCopyPublics}>{t('form.page7.copy')}</button>
+                  <button type="button" className="gw-btn" onClick={handleSavePublics}>{t('form.page7.saveFile')}</button>
+                </div>
+                {copiedPublics ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
+                {savedPublics ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}</p> : null}
+                {saveError ? <p className="gw-error" role="alert">{saveError}</p> : null}
+              </div>
+            ) : null}
           </>
         ) : null}
 
