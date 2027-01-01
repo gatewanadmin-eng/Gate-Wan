@@ -192,21 +192,4 @@ jobs:
           name: gatewan-android-arm64
           path: ${{ runner.temp }}/gatewan-apk/gatewan-android-arm64.apk
 
-      - name: Publish APK to GitHub Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="android-build-${GITHUB_RUN_NUMBER}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk" --clobber
-          else
-            gh release create "$TAG" "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk" \
-              --title "Gate Wan Android APK (build ${GITHUB_RUN_NUMBER})" \
-              --notes "APK for commit ${GITHUB_SHA}" \
-              --latest
-          fi
-          for old in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^android-build-' | grep -vx "$TAG"); do
-            gh release delete "$old" --yes --cleanup-tag
-          done
-
 
