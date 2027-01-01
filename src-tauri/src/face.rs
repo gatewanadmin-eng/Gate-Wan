@@ -262,15 +262,33 @@ pub fn verify_face(
 
     let ref_face = detect_face(&mut yunet, &ref_img)?;
     let live_face = detect_face(&mut yunet, &live_img)?;
-    let ref_has_face = ref_face.as_ref().map(|b| b.2 >= 50.0 && b.3 >= 50.0).unwrap_or(false);
-    let live_has_face = live_face.as_ref().map(|b| b.2 >= 50.0 && b.3 >= 50.0).unwrap_or(false);
-    if !ref_has_face || !live_has_face {
-        return Ok(FaceResult {
-            matched: false,
-            liveness: false,
-            score: 0.0,
-            message: "چهره‌ای یافت نشد. چهره شما باید با تصویر کارت هویتی یکسان باشد.".to_string(),
-        });
+
+    let Some(ref_bbox) = ref_face else {
+        return Ok(rejected(
+            "چهره‌ای در تصویر کارت هویتی یافت نشد. تصویر واضح‌تری بارگذاری کنید.",
+        ));
+    };
+    if ref_bbox.2 < 60.0 || ref_bbox.3 < 60.0 {
+        return Ok(rejected(
+            "چهره در تصویر کارت هویتی بسیار کوچک است. تصویر نزدیک‌تری از کارت بارگذاری کنید.",
+        ));
+    }
+    if let Err(msg) = face_quality(&ref_img, ref_bbox) {
+        return Ok(rejected(format!("در تصویر کارت هویتی: {}", msg)));
+    }
+
+    let Some(live_bbox) = live_face else {
+        return Ok(rejected(
+            "چهره‌ای یافت نشد. چهره شما باید با تصویر کارت هویتی یکسان باشد.",
+        ));
+    };
+    if live_bbox.2 < 60.0 || live_bbox.3 < 60.0 {
+        return Ok(rejected(
+            "چهره در تصویر بسیار کوچک است. به دوربین نزدیک‌تر شوید.",
+        ));
+    }
+    if let Err(msg) = face_quality(&live_img, live_bbox) {
+        return Ok(rejected(msg));
     }
 
     // SFace embedding + cosine similarity.
@@ -279,9 +297,6 @@ pub fn verify_face(
         .map_err(|e| e.to_string())?
         .commit_from_file(&sface_path)
         .map_err(|e| e.to_string())?;
-
-    let ref_bbox = ref_face.unwrap();
-    let live_bbox = live_face.unwrap();
 
     // Normalize exposure so bright light and different backgrounds do not
     // shift the face embedding.
@@ -559,15 +574,17 @@ fn crop_minifas(
     img.crop_imm(x1, y1, cw.max(1), ch.max(1))
 }
 
-fn normalize_brightness(img: &image::DynamicImage) -> image::DynamicImage {
-    // Align exposure of a face crop to a neutral mean and contrast so the
-    // embedding stays comparable between bright light and normal light.
-    let rgb = img.to_rgb8();
-    let (w, h) = rgb.dimensions();
-    let n = (w as f32) * (h as f32);
-    if n <= 0.0 {
-        return img.clone();
+fn rejected(message: impl Into<String>) -> FaceResult {
+    FaceResult {
+        matched: false,
+        liveness: false,
+        score: 0.0,
+        message: message.into(),
     }
+}
+
+fn luminance_stats(rgb: &image::RgbImage) -> (f32, f32) {
+    let n = (rgb.width() as f32 * rgb.height() as f32).max(1.0);
     let mut sum = 0.0f32;
     let mut sum_sq = 0.0f32;
     for px in rgb.pixels() {
@@ -576,8 +593,35 @@ fn normalize_brightness(img: &image::DynamicImage) -> image::DynamicImage {
         sum_sq += l * l;
     }
     let mean = sum / n;
-    let std = (sum_sq / n - mean * mean).max(0.0).sqrt().max(0.05);
-    let gain = (0.22 / std).clamp(0.6, 1.8);
+    let std = (sum_sq / n - mean * mean).max(0.0).sqrt();
+    (mean, std)
+}
+
+fn face_quality(img: &image::DynamicImage, bbox: (f32, f32, f32, f32)) -> Result<(), String> {
+    let rgb = crop_face_sface(img, bbox).to_rgb8();
+    let (mean, std) = luminance_stats(&rgb);
+    if mean < 0.10 {
+        return Err("تصویر بسیار تاریک است. نور محیط را بیشتر کنید.".to_string());
+    }
+    if mean > 0.90 {
+        return Err("تصویر بسیار روشن است. از تابش مستقیم نور خودداری کنید.".to_string());
+    }
+    if std < 0.05 {
+        return Err("تصویر کمی مات است. لطفاً چهره را واضح‌تر بگیرید.".to_string());
+    }
+    Ok(())
+}
+
+fn normalize_brightness(img: &image::DynamicImage) -> image::DynamicImage {
+    // Align exposure of a face crop to a neutral mean and contrast so the
+    // embedding stays comparable between bright light and normal light.
+    let rgb = img.to_rgb8();
+    let (w, h) = rgb.dimensions();
+    if w == 0 || h == 0 {
+        return img.clone();
+    }
+    let (mean, std) = luminance_stats(&rgb);
+    let gain = (0.22 / std.max(0.05)).clamp(0.6, 1.8);
     let mut out = image::RgbImage::new(w, h);
     for (x, y, px) in rgb.enumerate_pixels() {
         let mut c = [0u8; 3];
