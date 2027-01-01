@@ -33,6 +33,11 @@ fn open_location_settings(app: tauri::AppHandle) -> Result<(), String> {
     tauri_plugin_location_settings::open(&app)
 }
 
+#[tauri::command]
+fn get_current_location(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
+    tauri_plugin_location_settings::get_location(&app)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -50,7 +55,8 @@ pub fn run() {
             face::download_face_models,
             face::verify_face,
             save_text_file,
-            open_location_settings
+            open_location_settings,
+            get_current_location
         ])
         .run(tauri::generate_context!())
         .expect("error while running Gate Wan");

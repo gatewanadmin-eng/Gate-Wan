@@ -51,6 +51,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [cameraOn, setCameraOn] = useState(false);
+  const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraError, setCameraError] = useState(false);
   const [cameraPermission, setCameraPermission] = useState<'unknown' | 'granted' | 'denied' | 'prompt'>('unknown');
   const [challenges] = useState<Challenge[]>(() => {
@@ -77,16 +78,43 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const pageLabel = t('form.page').replace('{n}', (3).toLocaleString(locale)).replace('{total}', TOTAL_PAGES.toLocaleString(locale));
 
   const startCamera = async () => {
+    if (cameraStarting || cameraOn) return;
+    setCameraStarting(true);
     setCameraError(false);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
       streamRef.current = stream;
-      if (videoRef.current) videoRef.current.srcObject = stream;
       setCameraOn(true);
       setCameraPermission('granted');
     } catch {
       setCameraError(true);
       setCameraPermission('denied');
+    } finally {
+      setCameraStarting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (cameraOn && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [cameraOn]);
+
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    };
+  }, []);
+
+  const checkModelFiles = async () => {
+    const invoke = tauri();
+    if (!invoke) return;
+    try {
+      const result = await invoke('face_models_list');
+      setModelFiles(result as Array<{ name: string; size: number; present: boolean; hash_ok: boolean }>);
+    } catch {
+      setModelFiles(null);
     }
   };
 
@@ -99,6 +127,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     try {
       const present = await invoke('face_models_present');
       setModelsPresent(Boolean(present));
+      if (present) await checkModelFiles();
     } catch {
       setModelsPresent(false);
     }
@@ -106,28 +135,6 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
 
   useEffect(() => {
     void Promise.resolve().then(() => checkModels());
-    const q = (navigator as unknown as { permissions?: { query?: (d: { name: string }) => Promise<{ state: string }> } }).permissions;
-    if (q?.query) {
-      q.query({ name: 'camera' })
-        .then((r) => {
-          const state = r.state as 'granted' | 'denied' | 'prompt';
-          void Promise.resolve().then(() => {
-            setCameraPermission(state);
-            if (state !== 'denied') void startCamera();
-          });
-        })
-        .catch(() => {
-          void Promise.resolve().then(() => {
-            setCameraPermission('prompt');
-            void startCamera();
-          });
-        });
-    } else {
-      void Promise.resolve().then(() => {
-        setCameraPermission('prompt');
-        void startCamera();
-      });
-    }
   }, []);
 
   const capture = () => {
@@ -156,17 +163,6 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
     return dataUrl.split(',')[1] ?? '';
-  };
-
-  const checkModelFiles = async () => {
-    const invoke = tauri();
-    if (!invoke) return;
-    try {
-      const result = await invoke('face_models_list');
-      setModelFiles(result as Array<{ name: string; size: number; present: boolean; hash_ok: boolean }>);
-    } catch {
-      setModelFiles(null);
-    }
   };
 
   const downloadModels = async () => {
@@ -300,6 +296,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   // eslint-disable-next-line react-hooks/purity
   const locked = Date.now() < lockoutUntil;
   const modelsAllOk = modelFiles ? modelFiles.length > 0 && modelFiles.every((f) => f.present && f.hash_ok) : false;
+  const modelsReady = modelsPresent === true && modelsAllOk;
   const downloadEntries = Object.entries(downloads);
   const overallPercent = downloadEntries.length
     ? downloadEntries.reduce((sum, [, entry]) => sum + (entry.status === 'downloading' ? entry.percent : 100), 0) /
@@ -429,22 +426,33 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
 
         {locked ? <p className="gw-error" role="alert">{t('form.page3.lockout')}</p> : null}
 
-        <div className="gw-field">
-          {cameraPermission === 'denied' ? (
-            <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p>
-          ) : null}
-          {cameraError ? <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p> : null}
-          <div className="gw-camera-frame">
-            <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', maxWidth: 320, borderRadius: 8 }} />
-            {cameraOn ? <div className="gw-camera-mask" aria-hidden="true" /> : null}
-            {cameraOn ? <div className="gw-camera-oval" aria-hidden="true" /> : null}
+        {modelsReady ? (
+          <div className="gw-field">
+            {cameraPermission === 'denied' ? (
+              <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p>
+            ) : null}
+            {cameraError ? <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p> : null}
+            {!cameraOn ? (
+              <button
+                type="button"
+                className={`gw-btn gw-btn-primary gw-camera-start${cameraStarting ? ' gw-camera-starting' : ''}`}
+                onClick={() => void startCamera()}
+                disabled={cameraStarting}
+              >
+                {cameraStarting ? t('common.loading') : t('form.page3.startCamera')}
+              </button>
+            ) : null}
+            {cameraOn ? (
+              <div className="gw-camera-frame">
+                <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', maxWidth: 320, borderRadius: 8 }} />
+                <div className="gw-camera-mask" aria-hidden="true" />
+                <div className="gw-camera-oval" aria-hidden="true" />
+              </div>
+            ) : null}
           </div>
-          {!cameraOn && cameraPermission !== 'denied' ? (
-            <button type="button" className="gw-btn" onClick={startCamera}>{t('form.page3.startCamera')}</button>
-          ) : null}
-        </div>
+        ) : null}
 
-        {cameraOn && step < 3 ? (
+        {modelsReady && cameraOn && step < 3 ? (
           <div className="gw-field">
             <p className="gw-field-label">{t(`form.page3.challenge.${challenges[step] ?? 'left'}`)}</p>
             <button type="button" className="gw-btn gw-btn-primary" onClick={capture}>
@@ -453,7 +461,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
           </div>
         ) : null}
 
-        {step >= 3 && modelsPresent === true ? (
+        {step >= 3 && modelsReady ? (
           <div className="gw-field">
             <button type="button" className="gw-btn gw-btn-primary" onClick={verify} disabled={verifying || locked}>
               {verifying ? t('common.loading') : t('form.page3.verify')}

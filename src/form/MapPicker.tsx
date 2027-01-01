@@ -3,7 +3,7 @@ import { Map as MlMap, Marker, NavigationControl, setWorkerUrl, type MapMouseEve
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useI18n } from '../i18n/I18nProvider';
-import { locate, openLocationSettings } from './geo';
+import { locate } from './geo';
 import type { GeoPoint } from './validation';
 
 // MapLibre 6 loads its worker from a sibling file. Vite emits that file through
@@ -75,14 +75,10 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
   const valueRef = useRef(value);
   const loadedRef = useRef(false);
   const locatingRef = useRef(false);
-  const waitingForGpsRef = useRef(false);
-  const retryTimerRef = useRef<number | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [mapError, setMapError] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState(false);
-
-  const handleLocateRef = useRef<(fromReturn: boolean) => Promise<void>>(async () => {});
 
   useEffect(() => {
     variantRef.current = variant;
@@ -156,28 +152,7 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
     }
   }, [value, label]);
 
-  // After the user comes back from the phone's location settings screen,
-  // try to get the position again automatically.
-  useEffect(() => {
-    const onReturn = () => {
-      if (!waitingForGpsRef.current) return;
-      if (document.visibilityState === 'hidden') return;
-      waitingForGpsRef.current = false;
-      if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
-      retryTimerRef.current = window.setTimeout(() => {
-        void handleLocateRef.current(true);
-      }, 500);
-    };
-    document.addEventListener('visibilitychange', onReturn);
-    window.addEventListener('focus', onReturn);
-    return () => {
-      document.removeEventListener('visibilitychange', onReturn);
-      window.removeEventListener('focus', onReturn);
-      if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
-    };
-  }, []);
-
-  const handleLocate = async (fromReturn: boolean) => {
+  const handleLocate = async () => {
     if (locatingRef.current) return;
     locatingRef.current = true;
     setLocating(true);
@@ -190,25 +165,12 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
         mapRef.current?.flyTo({ center: [point.lon, point.lat], zoom: 15 });
         return;
       }
-      // The phone's GPS is off: open the system location screen automatically,
-      // then find the location again as soon as the user comes back.
-      if (result.reason === 'disabled' && !fromReturn) {
-        const opened = await openLocationSettings();
-        if (opened) {
-          waitingForGpsRef.current = true;
-          return;
-        }
-      }
       setLocateError(true);
     } finally {
       locatingRef.current = false;
       setLocating(false);
     }
   };
-
-  useEffect(() => {
-    handleLocateRef.current = handleLocate;
-  });
 
   return (
     <div className="gw-field">
@@ -230,7 +192,7 @@ export default function MapPicker({ label, value, onChange, variant = 'home' }: 
         </p>
       ) : null}
       <div className="gw-map-actions">
-        <button type="button" className="gw-btn" onClick={() => void handleLocate(false)} disabled={locating}>
+        <button type="button" className="gw-btn" onClick={() => void handleLocate()} disabled={locating}>
           {locating ? t('form.page5.locating') : t('form.page5.useGps')}
         </button>
         {locateError ? (

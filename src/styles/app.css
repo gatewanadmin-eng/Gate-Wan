@@ -742,6 +742,15 @@ button {
 
 /* ---------- Camera oval guide ---------- */
 
+.gw-camera-start {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.gw-camera-start.gw-camera-starting {
+  opacity: 0.55;
+  transform: scale(0.98);
+}
+
 .gw-camera-frame {
   position: relative;
   display: inline-block;

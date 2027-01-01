@@ -14,7 +14,8 @@ const ANDROID_CLASS: &str = "LocationSettingsPlugin";
 #[cfg(target_os = "android")]
 pub struct LocationSettings<R: Runtime>(PluginHandle<R>);
 
-/// Registers the Android plugin that opens the phone's location settings screen.
+/// Registers the Android plugin that gets the current location and opens the
+/// phone's location settings screen when GPS is off.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("location-settings")
         .setup(|app, api| {
@@ -31,6 +32,26 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             Ok(())
         })
         .build()
+}
+
+/// Gets the current device location. Returns `{ "lat": f64, "lon": f64 }`.
+/// On Android this asks for the location permission and opens the location
+/// settings screen when GPS is off.
+pub fn get_location<R: Runtime>(app: &AppHandle<R>) -> Result<serde_json::Value, String> {
+    #[cfg(target_os = "android")]
+    {
+        let state = app.state::<LocationSettings<R>>();
+        let value = state
+            .0
+            .run_mobile_plugin::<serde_json::Value>("getLocation", ())
+            .map_err(|e| e.to_string())?;
+        Ok(value)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        Err("unsupported".to_string())
+    }
 }
 
 /// Opens the phone's location (GPS) settings screen. Does nothing on other platforms.
