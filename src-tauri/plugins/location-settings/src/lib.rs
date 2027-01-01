@@ -1,10 +1,10 @@
 use tauri::plugin::{Builder, TauriPlugin};
-use tauri::Runtime;
+use tauri::{AppHandle, Runtime};
 
 #[cfg(target_os = "android")]
-use tauri::plugin::{PluginApi, PluginHandle};
+use tauri::plugin::PluginHandle;
 #[cfg(target_os = "android")]
-use tauri::{AppHandle, Manager};
+use tauri::Manager;
 
 #[cfg(target_os = "android")]
 const ANDROID_IDENTIFIER: &str = "com.gatewan.locationsettings";
