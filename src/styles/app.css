@@ -985,3 +985,103 @@ button {
   font-size: 0.85rem;
   white-space: nowrap;
 }
+
+/* ---------- Page 2: document cards ---------- */
+
+.gw-btn-sm {
+  padding: 6px 14px;
+  font-size: 0.88rem;
+}
+
+.gw-doc-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--gw-border);
+  border-radius: var(--gw-radius-md);
+  background: var(--gw-surface-strong);
+}
+
+.gw-doc-thumb {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px dashed var(--gw-border);
+  background: var(--gw-surface);
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.gw-doc-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gw-doc-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--gw-border);
+}
+
+.gw-doc-actions .gw-check-row {
+  font-weight: 600;
+}
+
+@media (max-width: 440px) {
+  .gw-doc-card {
+    grid-template-columns: 1fr;
+  }
+
+  .gw-doc-thumb {
+    width: 100%;
+    max-width: 150px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/* ---------- Page 5: map pins ---------- */
+
+.gw-pin {
+  cursor: grab;
+  line-height: 0;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+}
+
+.gw-pin svg {
+  display: block;
+}
+
+.gw-pin:active {
+  cursor: grabbing;
+}
+
+/* ---------- Page 8: recovery word numbers ---------- */
+
+.gw-word-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gw-word-index {
+  flex: none;
+  min-width: 2.4em;
+  padding: 10px 0;
+  text-align: center;
+  font-weight: 800;
+  color: var(--gw-text);
+  background: var(--gw-accent-soft);
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}

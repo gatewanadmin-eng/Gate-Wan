@@ -331,7 +331,11 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
                   return (
                     <li key={f.name} className={`gw-model-item gw-model-${state}`}>
                       <span className="gw-model-badge">
-                        <span aria-hidden="true">{state === 'ok' ? '✓' : state === 'bad' ? '✕' : '!'}</span>{' '}
+                        {state === 'ok' ? (
+                          <span aria-hidden="true">✓ </span>
+                        ) : state === 'bad' ? (
+                          <span aria-hidden="true">✕ </span>
+                        ) : null}
                         {state === 'ok'
                           ? t('form.page3.fileOk')
                           : state === 'bad'

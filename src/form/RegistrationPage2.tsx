@@ -364,43 +364,53 @@ export default function RegistrationPage2({ onBack, onNext, initialValue, onChan
           {errorFor('referenceFace') ? <p className="gw-error" role="alert">{errorFor('referenceFace')}</p> : null}
 
           {form.documents.map((doc) => (
-            <div key={doc.id} className="gw-card" style={{ padding: 12 }}>
-              <img src={doc.previewUrl} alt={doc.fileName} style={{ width: 120, height: 120, objectFit: 'contain', borderRadius: 8, border: '1px dashed var(--gw-border)', background: 'var(--gw-surface-strong)', padding: 6 }} />
-              <div className="gw-field">
-                <label className="gw-field-label">{t('form.page2.document.kind')}</label>
-                <select
-                  className="gw-input"
-                  value={doc.kind}
-                  onChange={(event) => updateDocument(doc.id, { kind: event.target.value as Page2DocumentKind })}
-                >
-                  {DOCUMENT_KINDS.map((kind) => (
-                    <option key={kind} value={kind}>
-                      {t(`form.page2.document.${kind}` as MessageKey)}
-                    </option>
-                  ))}
-                </select>
+            <div key={doc.id} className="gw-doc-card">
+              <img className="gw-doc-thumb" src={doc.previewUrl} alt={doc.fileName} />
+              <div className="gw-doc-fields">
+                <div className="gw-field">
+                  <label className="gw-field-label" htmlFor={`gw-doc-kind-${doc.id}`}>
+                    {t('form.page2.document.kind')}
+                  </label>
+                  <select
+                    id={`gw-doc-kind-${doc.id}`}
+                    className="gw-input"
+                    value={doc.kind}
+                    onChange={(event) => updateDocument(doc.id, { kind: event.target.value as Page2DocumentKind })}
+                  >
+                    {DOCUMENT_KINDS.map((kind) => (
+                      <option key={kind} value={kind}>
+                        {t(`form.page2.document.${kind}` as MessageKey)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="gw-field">
+                  <label className="gw-field-label" htmlFor={`gw-doc-label-${doc.id}`}>
+                    {t('form.page2.document.label')}
+                  </label>
+                  <input
+                    id={`gw-doc-label-${doc.id}`}
+                    className="gw-input"
+                    type="text"
+                    value={doc.label}
+                    onChange={(event) => updateDocument(doc.id, { label: event.target.value })}
+                  />
+                </div>
               </div>
-              <div className="gw-field">
-                <label className="gw-field-label">{t('form.page2.document.label')}</label>
-                <input
-                  className="gw-input"
-                  type="text"
-                  value={doc.label}
-                  onChange={(event) => updateDocument(doc.id, { label: event.target.value })}
-                />
+              <div className="gw-doc-actions">
+                <label className="gw-check-row">
+                  <input
+                    type="radio"
+                    name="reference-face"
+                    checked={doc.isReferenceFace}
+                    onChange={() => setReferenceFace(doc.id)}
+                  />{' '}
+                  {t('form.page2.document.reference')}
+                </label>
+                <button type="button" className="gw-btn gw-btn-sm" onClick={() => removeDocument(doc.id)}>
+                  {t('form.page2.document.remove')}
+                </button>
               </div>
-              <label>
-                <input
-                  type="radio"
-                  name="reference-face"
-                  checked={doc.isReferenceFace}
-                  onChange={() => setReferenceFace(doc.id)}
-                />{' '}
-                {t('form.page2.document.reference')}
-              </label>
-              <button type="button" className="gw-btn" onClick={() => removeDocument(doc.id)}>
-                {t('form.page2.document.remove')}
-              </button>
             </div>
           ))}
         </div>

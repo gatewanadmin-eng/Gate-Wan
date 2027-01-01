@@ -154,7 +154,7 @@ export default function RegistrationPage5({ onBack, initialValue, employed, onNe
           ) : null}
         </div>
 
-        <MapPicker label={t('form.page5.home')} value={form.home} onChange={(point) => setPoint('home', point)} />
+        <MapPicker label={t('form.page5.home')} variant="home" value={form.home} onChange={(point) => setPoint('home', point)} />
         {errorFor('home') ? (
           <p className="gw-error" role="alert">
             {errorFor('home')}
@@ -163,7 +163,7 @@ export default function RegistrationPage5({ onBack, initialValue, employed, onNe
 
         {employed ? (
           <>
-            <MapPicker label={t('form.page5.work')} value={form.work} onChange={(point) => setPoint('work', point)} />
+            <MapPicker label={t('form.page5.work')} variant="work" value={form.work} onChange={(point) => setPoint('work', point)} />
             {errorFor('work') ? (
               <p className="gw-error" role="alert">
                 {errorFor('work')}

@@ -71,8 +71,10 @@ export default function RegistrationPage8({ onBack, initialValue, phrase, onForg
         <div className="gw-field">
           <span className="gw-field-label">{t('form.page8.words')}</span>
           {indices.map((idx, i) => (
-            <div key={idx} className="gw-field" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <span dir="ltr">{idx}.</span>
+            <div key={idx} className="gw-word-row">
+              <span className="gw-word-index" dir="ltr">
+                {idx}
+              </span>
               <input
                 className="gw-input"
                 type="text"

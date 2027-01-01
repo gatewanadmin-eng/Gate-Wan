@@ -28,12 +28,18 @@ fn save_text_file(app: tauri::AppHandle, path: String, content: String) -> Resul
     }
 }
 
+#[tauri::command]
+fn open_location_settings(app: tauri::AppHandle) -> Result<(), String> {
+    tauri_plugin_location_settings::open(&app)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_geolocation::init())
+        .plugin(tauri_plugin_location_settings::init())
         .invoke_handler(tauri::generate_handler![
             crypto::generate_registration_bundle,
             db::save_registration_draft,
@@ -43,7 +49,8 @@ pub fn run() {
             face::face_models_list,
             face::download_face_models,
             face::verify_face,
-            save_text_file
+            save_text_file,
+            open_location_settings
         ])
         .run(tauri::generate_context!())
         .expect("error while running Gate Wan");
