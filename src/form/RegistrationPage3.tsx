@@ -169,6 +169,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     const invoke = tauri();
     if (!invoke) return;
     setDownloading(true);
+    setMessage(null);
     setDownloads({});
     setDownloadCounts(null);
     const tauriObj = (window as unknown as { __TAURI__?: { event?: { listen?: unknown } } }).__TAURI__;
@@ -204,11 +205,25 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
       })) as () => void;
     }
     try {
-      await invoke('download_face_models');
-      setModelsPresent(true);
-      await checkModelFiles();
-    } catch (e) {
-      setMessage(String(e));
+      let succeeded = false;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          await invoke('download_face_models');
+          succeeded = true;
+          break;
+        } catch {
+          if (attempt === 0) {
+            setDownloadCounts(null);
+            setDownloads({});
+          }
+        }
+      }
+      if (succeeded) {
+        setModelsPresent(true);
+        await checkModelFiles();
+      } else {
+        setMessage(t('form.page3.downloadFailedVpn'));
+      }
     } finally {
       setDownloading(false);
       if (unlisten) unlisten();
