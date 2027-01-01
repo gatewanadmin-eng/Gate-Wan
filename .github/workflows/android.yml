@@ -157,7 +157,13 @@ jobs:
         if: failure()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/upload_build_log.py
+        run: |
+          git config user.email "ci@gatewan.com"
+          git config user.name "CI"
+          git checkout --orphan debug-logs 2>/dev/null || git checkout debug-logs
+          git add -f build.log
+          git commit -m "ci: build log $(date -u +%Y%m%dT%H%M%SZ)" || true
+          git push https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git debug-logs --force
 
       - name: Verify APK signature
         run: |
