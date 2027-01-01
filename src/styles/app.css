@@ -13,6 +13,7 @@ body,
 html {
   background: var(--gw-bg);
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -29,6 +30,7 @@ button,
 input {
   font: inherit;
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button {

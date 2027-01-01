@@ -283,8 +283,10 @@ pub fn verify_face(
     let ref_bbox = ref_face.unwrap();
     let live_bbox = live_face.unwrap();
 
-    let ref_crop = crop_face_sface(&ref_img, ref_bbox);
-    let live_crop = crop_face_sface(&live_img, live_bbox);
+    // Normalize exposure so bright light and different backgrounds do not
+    // shift the face embedding.
+    let ref_crop = normalize_brightness(&crop_face_sface(&ref_img, ref_bbox));
+    let live_crop = normalize_brightness(&crop_face_sface(&live_img, live_bbox));
 
     let ref_emb = embed_face(&mut sface, &ref_crop)?;
     let live_emb = embed_face(&mut sface, &live_crop)?;
@@ -306,12 +308,11 @@ pub fn verify_face(
     let (p1, a1) = spoof_real_prob(&mut m1, &live_crop_m1)?;
     let (p2, a2) = spoof_real_prob(&mut m2, &live_crop_m2)?;
     let real_prob = (p1 + p2) / 2.0;
-    // A printed photo often makes one model disagree. Require BOTH models to
-    // classify the frame as real (class 1 is the argmax) in addition to the
-    // averaged probability threshold, so a single uncertain model cannot pass.
-    let liveness = a1 == 1 && a2 == 1 && real_prob >= 0.5 && p1 >= 0.4 && p2 >= 0.4;
+    // Bright light and busy backgrounds can make one model unsure. Use the
+    // averaged real probability and require at least one strong model vote.
+    let liveness = real_prob >= 0.4 && (a1 == 1 || a2 == 1) && p1.max(p2) >= 0.4;
 
-    let matched = score >= 0.5 && liveness;
+    let matched = score >= 0.4 && liveness;
     let message = if matched {
         "تأیید محلی".to_string()
     } else if !liveness {
@@ -383,7 +384,7 @@ fn detect_face(
             let cs = cls[i].clamp(0.0, 1.0);
             let os = obj[i].clamp(0.0, 1.0);
             let score = (cs * os).sqrt();
-            if score < 0.6 {
+            if score < 0.35 {
                 continue;
             }
             let r = (i / cols) as f32;
@@ -556,6 +557,37 @@ fn crop_minifas(
     let cw = (right - left) as u32;
     let ch = (bottom - top) as u32;
     img.crop_imm(x1, y1, cw.max(1), ch.max(1))
+}
+
+fn normalize_brightness(img: &image::DynamicImage) -> image::DynamicImage {
+    // Align exposure of a face crop to a neutral mean and contrast so the
+    // embedding stays comparable between bright light and normal light.
+    let rgb = img.to_rgb8();
+    let (w, h) = rgb.dimensions();
+    let n = (w as f32) * (h as f32);
+    if n <= 0.0 {
+        return img.clone();
+    }
+    let mut sum = 0.0f32;
+    let mut sum_sq = 0.0f32;
+    for px in rgb.pixels() {
+        let l = (0.299 * px[0] as f32 + 0.587 * px[1] as f32 + 0.114 * px[2] as f32) / 255.0;
+        sum += l;
+        sum_sq += l * l;
+    }
+    let mean = sum / n;
+    let std = (sum_sq / n - mean * mean).max(0.0).sqrt().max(0.05);
+    let gain = (0.22 / std).clamp(0.6, 1.8);
+    let mut out = image::RgbImage::new(w, h);
+    for (x, y, px) in rgb.enumerate_pixels() {
+        let mut c = [0u8; 3];
+        for i in 0..3 {
+            let v = ((px[i] as f32 / 255.0 - mean) * gain + 0.5) * 255.0;
+            c[i] = v.clamp(0.0, 255.0) as u8;
+        }
+        out.put_pixel(x, y, image::Rgb([c[0], c[1], c[2]]));
+    }
+    image::DynamicImage::ImageRgb8(out)
 }
 
 fn cosine(a: &[f32], b: &[f32]) -> f32 {

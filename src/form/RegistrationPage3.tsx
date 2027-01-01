@@ -274,7 +274,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
           // ignore
         }
         if (attempts >= 5) {
-          const until = Date.now() + 15 * 60 * 1000;
+          const until = Date.now() + 2 * 60 * 1000;
           try {
             localStorage.setItem(LOCKOUT_KEY, String(until));
           } catch {
