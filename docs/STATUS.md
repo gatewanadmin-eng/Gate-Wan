@@ -285,3 +285,17 @@
 - علت شکست CI (step "Test Rust"): `image::DynamicImage::crop` در image 0.25 نیاز به `&mut self` دارد، ولی توابع `crop_face_sface` و `crop_minifas` پارامتر `&DynamicImage` (immutable) می‌گیرند.
 - اصلاح: `img.crop(...)` → `img.crop_imm(...)` (نسخهٔ immutable) در هر دو تابع.
 - بررسی: کامپایل Rust با ort 2.0.0-rc.15 + image 0.25 در محیط محلی موفق شد (بدون خطای کامپایل).
+
+## اصلاح liveness (مرحله ۵ — دور چهارم، tune برای رد عکس چاپی)
+
+### تغییر
+- در `src-tauri/src/face.rs`، تصمیم زنده بودن سخت‌تر شد: هر دو مدل MiniFASNet باید به‌طور مستقل کلاس ۱ (real) را argmax بدهند و میانگین احتمال real ≥ ۰.۵ و هر مدل ≥ ۰.۴ باشد. قبلاً فقط میانگین ≥ ۰.۵ بود که در بعضی عکس‌های چاپی (v1se مردد) می‌توانست رد نشود.
+- `spoof_real_prob` حالا tuple `(real_prob, argmax)` برمی‌گرداند.
+
+### تست (Python/onnxruntime روی نمونه‌های yakhyo/uniface)
+- spoof_live: avg real=1.000، argmax=[1,1] → PASS (زنده).
+- spoof_print: avg real=0.261، argmax=[2,1] → FAIL (spoof).
+- spoof_screen: avg real=0.004، argmax=[2,2] → FAIL (spoof).
+
+### تست‌نشده
+- اجرای روی گوشی (APK جدید) هنوز تست نشده است.

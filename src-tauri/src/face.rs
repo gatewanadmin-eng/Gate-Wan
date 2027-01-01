@@ -234,10 +234,13 @@ pub fn verify_face(
         .map_err(|e| e.to_string())?;
     let live_crop_m1 = crop_minifas(&live_img, live_bbox, 2.7);
     let live_crop_m2 = crop_minifas(&live_img, live_bbox, 4.0);
-    let p1 = spoof_real_prob(&mut m1, &live_crop_m1)?;
-    let p2 = spoof_real_prob(&mut m2, &live_crop_m2)?;
+    let (p1, a1) = spoof_real_prob(&mut m1, &live_crop_m1)?;
+    let (p2, a2) = spoof_real_prob(&mut m2, &live_crop_m2)?;
     let real_prob = (p1 + p2) / 2.0;
-    let liveness = real_prob >= 0.5;
+    // A printed photo often makes one model disagree. Require BOTH models to
+    // classify the frame as real (class 1 is the argmax) in addition to the
+    // averaged probability threshold, so a single uncertain model cannot pass.
+    let liveness = a1 == 1 && a2 == 1 && real_prob >= 0.5 && p1 >= 0.4 && p2 >= 0.4;
 
     let matched = score >= 0.363 && liveness;
     let message = if matched {
@@ -369,7 +372,7 @@ fn embed_face(
 fn spoof_real_prob(
     session: &mut ort::session::Session,
     img: &image::DynamicImage,
-) -> Result<f32, String> {
+) -> Result<(f32, usize), String> {
     // MiniFASNet expects raw [0,255] BGR input (original Silent-Face preprocessing).
     let size: usize = 80;
     let resized = img.resize_exact(
@@ -399,12 +402,21 @@ fn spoof_real_prob(
                 let e2 = (v[2] - m).exp();
                 let sum = e0 + e1 + e2;
                 if sum > 0.0 {
-                    return Ok(e1 / sum);
+                    // argmax over the three classes
+                    let mut argmax = 0usize;
+                    let mut best = v[0];
+                    for i in 1..3usize {
+                        if v[i] > best {
+                            best = v[i];
+                            argmax = i;
+                        }
+                    }
+                    return Ok((e1 / sum, argmax));
                 }
             }
         }
     }
-    Ok(0.5)
+    Ok((0.5, 1))
 }
 
 fn crop_face_sface(img: &image::DynamicImage, bbox: (f32, f32, f32, f32)) -> image::DynamicImage {
