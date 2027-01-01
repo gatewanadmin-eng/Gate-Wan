@@ -327,7 +327,7 @@ pub fn verify_face(
     // averaged real probability and require at least one strong model vote.
     let liveness = real_prob >= 0.5 && (a1 == 1 || a2 == 1) && p1.max(p2) >= 0.5;
 
-    let matched = score >= 0.45 && liveness;
+    let matched = score >= 0.40 && liveness;
     let message = if matched {
         "تأیید محلی".to_string()
     } else if !liveness {
