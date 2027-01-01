@@ -162,9 +162,82 @@ jobs:
           cp "${APK}" "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk"
           ls -l "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk"
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: 29.0.13846066
+      SDK_PLATFORM: platforms;android-34
+      BUILD_TOOLS: 34.0.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
-          name: gatewan-android-arm64
-          path: ${{ runner.temp }}/gatewan-apk/gatewan-android-arm64.apk
-          if-no-files-found: error
+          node-version: 24
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: android-x86_64-smoke
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "${SDK_PLATFORM}" "build-tools;${BUILD_TOOLS}" "ndk;${NDK_VERSION}"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "${GITHUB_ENV}"
+
+      - run: npm ci
+
+      - name: Create Android project
+        run: npx tauri android init --ci
+
+      - name: Add camera permission to Android manifest
+        run: |
+          MANIFEST="src-tauri/gen/android/app/src/main/AndroidManifest.xml"
+          if [ -f "${MANIFEST}" ] && ! grep -q 'android.permission.CAMERA' "${MANIFEST}"; then
+            python3 -c "import sys; p=sys.argv[1]; s=open(p).read(); perm='    <uses-permission android:name=\"android.permission.CAMERA\" />\\n'; s=s.replace('<application', perm+'<application', 1) if '<application' in s else s; open(p,'w').write(s); print('Camera permission added')" "${MANIFEST}"
+          fi
+
+      - name: Generate app icons from brand logo
+        run: npx tauri icon assets/brand/app-icon.json
+
+      - name: Build debug APK (x86_64)
+        env:
+          RANLIB: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib
+          AR: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar
+        run: npx tauri android build --ci --apk --target x86_64 --debug
+
+      - name: Run emulator smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: |
+            APK=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)
+            echo "Installing $APK"
+            adb install -r "$APK"
+            adb shell monkey -p com.gatewan.gatewan -c android.intent.category.LAUNCHER 1
+            sleep 20
+            if ! adb shell pidof com.gatewan.gatewan >/dev/null 2>&1; then
+              echo "::error::App is not running (crashed on launch)"
+              adb logcat -d | tail -100
+              exit 1
+            fi
+            if adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime.* E "; then
+              echo "::error::Crash detected in logcat"
+              adb logcat -d | grep -A 30 "FATAL EXCEPTION" | head -60
+              exit 1
+            fi
+            echo "Smoke test passed: app launched and stayed alive"

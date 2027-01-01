@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LanguageDialog } from '../components/LanguageDialog';
 import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/messages';
@@ -39,6 +39,13 @@ interface Props {
 export default function RegistrationPage1({ onBack, initialValue, onNext, onChange }: Props) {
   const { t, locale } = useI18n();
   const [form, setForm] = useState<Page1Form>(initialValue ?? EMPTY_PAGE1);
+  const initializedRef = useRef(false);
+  useEffect(() => {
+    if (!initializedRef.current && initialValue) {
+      setForm(initialValue);
+      initializedRef.current = true;
+    }
+  }, [initialValue]);
   const [errors, setErrors] = useState<FieldErrorKey[]>([]);
   const [validated, setValidated] = useState(false);
   const [countryOpen, setCountryOpen] = useState(false);

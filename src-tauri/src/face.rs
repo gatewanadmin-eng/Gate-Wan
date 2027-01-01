@@ -63,27 +63,29 @@ fn models_dir(app: &AppHandle) -> Result<PathBuf, String> {
 #[tauri::command]
 pub fn face_models_present(app: AppHandle) -> bool {
     match models_dir(&app) {
-        Ok(dir) => MODELS.iter().all(|(name, sha)| {
-            let path = dir.join(name);
-            if !path.exists() {
-                return false;
-            }
-            match fs::read(&path) {
-                Ok(bytes) => {
-                    if sha256_hex(&bytes) == *sha {
-                        true
-                    } else {
-                        // Corrupt/incomplete file: remove it from disk.
+        Ok(dir) => {
+            let mut all_ok = true;
+            for (name, sha) in MODELS {
+                let path = dir.join(name);
+                if !path.exists() {
+                    all_ok = false;
+                    continue;
+                }
+                match fs::read(&path) {
+                    Ok(bytes) => {
+                        if sha256_hex(&bytes) != *sha {
+                            let _ = fs::remove_file(&path);
+                            all_ok = false;
+                        }
+                    }
+                    Err(_) => {
                         let _ = fs::remove_file(&path);
-                        false
+                        all_ok = false;
                     }
                 }
-                Err(_) => {
-                    let _ = fs::remove_file(&path);
-                    false
-                }
             }
-        }),
+            all_ok
+        }
         Err(_) => false,
     }
 }
@@ -92,6 +94,38 @@ pub fn face_models_present(app: AppHandle) -> bool {
 pub fn face_models_dir(app: AppHandle) -> Result<String, String> {
     let dir = models_dir(&app)?;
     Ok(dir.to_string_lossy().to_string())
+}
+
+#[derive(serde::Serialize)]
+pub struct ModelFileStatus {
+    pub name: String,
+    pub size: u64,
+    pub present: bool,
+    pub hash_ok: bool,
+}
+
+#[tauri::command]
+pub fn face_models_list(app: AppHandle) -> Result<Vec<ModelFileStatus>, String> {
+    let dir = models_dir(&app)?;
+    let mut out = Vec::new();
+    for (name, sha) in MODELS {
+        let path = dir.join(name);
+        let (size, present, hash_ok) = if path.exists() {
+            match fs::read(&path) {
+                Ok(bytes) => (bytes.len() as u64, true, sha256_hex(&bytes) == *sha),
+                Err(_) => (0, true, false),
+            }
+        } else {
+            (0, false, false)
+        };
+        out.push(ModelFileStatus {
+            name: name.to_string(),
+            size,
+            present,
+            hash_ok,
+        });
+    }
+    Ok(out)
 }
 
 #[tauri::command]
@@ -106,14 +140,15 @@ pub fn download_face_models(app: AppHandle) -> Result<(), String> {
                     let _ = app.emit(
                         "face-model-progress",
                         serde_json::json!({
-                            "file": name,
-                            "fileIndex": idx,
-                            "totalFiles": total_files,
-                            "downloaded": bytes.len() as u64,
-                            "total": bytes.len() as u64,
-                            "percent": 100.0,
+                                "file": name,
+                                "fileIndex": idx,
+                                "totalFiles": total_files,
+                                "downloaded": bytes.len() as u64,
+                                "total": bytes.len() as u64,
+                                "percent": 100.0,
                             "done": true,
-                            "hashOk": true
+                            "hashOk": true,
+                            "status": "skipped"
                         }),
                     );
                     continue;
@@ -152,7 +187,8 @@ pub fn download_face_models(app: AppHandle) -> Result<(), String> {
                     "total": total,
                     "percent": percent,
                     "done": false,
-                    "hashOk": false
+                    "hashOk": false,
+                    "status": "downloading"
                 }),
             );
         }
@@ -174,7 +210,8 @@ pub fn download_face_models(app: AppHandle) -> Result<(), String> {
                 "total": total,
                 "percent": 100.0,
                 "done": true,
-                "hashOk": true
+                "hashOk": true,
+                "status": "done"
             }),
         );
     }
@@ -274,7 +311,7 @@ pub fn verify_face(
     // averaged probability threshold, so a single uncertain model cannot pass.
     let liveness = a1 == 1 && a2 == 1 && real_prob >= 0.5 && p1 >= 0.4 && p2 >= 0.4;
 
-    let matched = score >= 0.363 && liveness;
+    let matched = score >= 0.5 && liveness;
     let message = if matched {
         "تأیید محلی".to_string()
     } else if !liveness {

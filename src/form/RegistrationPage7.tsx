@@ -60,6 +60,10 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
   const [errors, setErrors] = useState<Page7ErrorKey[]>([]);
   const [generating, setGenerating] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [savedPath, setSavedPath] = useState<string | null>(null);
+  const [copiedPublics, setCopiedPublics] = useState(false);
+  const [savedPublics, setSavedPublics] = useState(false);
 
   const pageLabel = useMemo(
     () => t('form.page').replace('{n}', (7).toLocaleString(locale)).replace('{total}', TOTAL_PAGES.toLocaleString(locale)),
@@ -110,7 +114,34 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
     }
   };
 
-  const handleSaveFile = () => {
+  const saveText = async (content: string, filename: string): Promise<string | null> => {
+    const invoke = tauriInvoke();
+    if (invoke) {
+      try {
+        const path = await invoke('plugin:dialog|save', {
+          options: { defaultPath: filename, filters: [{ name: 'Text', extensions: ['txt'] }] },
+        });
+        if (typeof path === 'string' && path) {
+          await invoke('save_text_file', { path, content });
+          return path;
+        }
+      } catch {
+        // fall through to browser download
+      }
+    }
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    return null;
+  };
+
+  const handleSaveFile = async () => {
     const content = [
       form.mnemonic,
       '',
@@ -119,15 +150,34 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
       `ML-DSA-65: ${form.mldsa65Public}`,
       `ML-KEM-768: ${form.mlkem768Public}`,
     ].join('\n');
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'gatewan-recovery.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const path = await saveText(content, 'gatewan-recovery.txt');
+    setSavedPath(path);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 4000);
+  };
+
+  const publicsText = () =>
+    [
+      `X25519: ${form.x25519Public}`,
+      `Ed25519: ${form.ed25519Public}`,
+      `ML-DSA-65: ${form.mldsa65Public}`,
+      `ML-KEM-768: ${form.mlkem768Public}`,
+    ].join('\n');
+
+  const handleCopyPublics = async () => {
+    try {
+      await navigator.clipboard.writeText(publicsText());
+      setCopiedPublics(true);
+      setTimeout(() => setCopiedPublics(false), 4000);
+    } catch {
+      setCopiedPublics(false);
+    }
+  };
+
+  const handleSavePublics = async () => {
+    await saveText(publicsText(), 'gatewan-public-keys.txt');
+    setSavedPublics(true);
+    setTimeout(() => setSavedPublics(false), 4000);
   };
 
   const handleNext = () => {
@@ -177,6 +227,7 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
                 <button type="button" className="gw-btn" onClick={handleSaveFile}>{t('form.page7.saveFile')}</button>
               </div>
               {copied ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
+              {saved ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}{savedPath ? `: ${savedPath}` : ''}</p> : null}
             </div>
 
             <div className="gw-field">
@@ -185,6 +236,12 @@ export default function RegistrationPage7({ onBack, initialValue, notice, onNext
               <p className="gw-hint" style={{ wordBreak: 'break-all' }}>Ed25519: {form.ed25519Public}</p>
               <p className="gw-hint" style={{ wordBreak: 'break-all' }}>ML-DSA-65: {form.mldsa65Public}</p>
               <p className="gw-hint" style={{ wordBreak: 'break-all' }}>ML-KEM-768: {form.mlkem768Public}</p>
+              <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                <button type="button" className="gw-btn" onClick={handleCopyPublics}>{t('form.page7.copy')}</button>
+                <button type="button" className="gw-btn" onClick={handleSavePublics}>{t('form.page7.saveFile')}</button>
+              </div>
+              {copiedPublics ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.clipboardCleared')}</p> : null}
+              {savedPublics ? <p className="gw-notice gw-notice-sm" role="status">{t('form.page7.saved')}</p> : null}
             </div>
           </>
         ) : null}

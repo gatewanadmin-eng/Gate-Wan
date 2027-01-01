@@ -14,10 +14,12 @@ fn db_path(dir: &Path) -> PathBuf {
 }
 
 fn load_or_create_key(dir: &Path) -> Result<String, String> {
-    fs::create_dir_all(dir).map_err(|error| format!("cannot create app data directory: {error}"))?;
+    fs::create_dir_all(dir)
+        .map_err(|error| format!("cannot create app data directory: {error}"))?;
     let path = key_path(dir);
     if path.exists() {
-        let key = fs::read_to_string(&path).map_err(|error| format!("cannot read database key: {error}"))?;
+        let key = fs::read_to_string(&path)
+            .map_err(|error| format!("cannot read database key: {error}"))?;
         let key = key.trim().to_string();
         if key.len() == 64 && key.chars().all(|ch| ch.is_ascii_hexdigit()) {
             return Ok(key);
@@ -25,16 +27,21 @@ fn load_or_create_key(dir: &Path) -> Result<String, String> {
     }
     let mut bytes = [0u8; 32];
     rand::thread_rng().fill_bytes(&mut bytes);
-    let key = bytes.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    let key = bytes
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>();
     fs::write(&path, &key).map_err(|error| format!("cannot write database key: {error}"))?;
     Ok(key)
 }
 
 fn open_database(dir: &Path) -> Result<Connection, String> {
-    fs::create_dir_all(dir).map_err(|error| format!("cannot create app data directory: {error}"))?;
+    fs::create_dir_all(dir)
+        .map_err(|error| format!("cannot create app data directory: {error}"))?;
     let path = db_path(dir);
     let key = load_or_create_key(dir)?;
-    let connection = Connection::open(path).map_err(|error| format!("cannot open database: {error}"))?;
+    let connection =
+        Connection::open(path).map_err(|error| format!("cannot open database: {error}"))?;
     connection
         .execute_batch(&format!("PRAGMA key = \"x'{key}'\";"))
         .map_err(|error| format!("cannot set database key: {error}"))?;
@@ -75,8 +82,13 @@ pub fn load_draft_from_dir(dir: &Path) -> Result<Option<String>, String> {
     let mut rows = statement
         .query([])
         .map_err(|error| format!("cannot query draft: {error}"))?;
-    if let Some(row) = rows.next().map_err(|error| format!("cannot read draft: {error}"))? {
-        let value: String = row.get(0).map_err(|error| format!("cannot read draft value: {error}"))?;
+    if let Some(row) = rows
+        .next()
+        .map_err(|error| format!("cannot read draft: {error}"))?
+    {
+        let value: String = row
+            .get(0)
+            .map_err(|error| format!("cannot read draft value: {error}"))?;
         Ok(Some(value))
     } else {
         Ok(None)
@@ -84,8 +96,7 @@ pub fn load_draft_from_dir(dir: &Path) -> Result<Option<String>, String> {
 }
 
 fn app_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    app
-        .path()
+    app.path()
         .app_data_dir()
         .map_err(|error| format!("cannot resolve app data directory: {error}"))
 }

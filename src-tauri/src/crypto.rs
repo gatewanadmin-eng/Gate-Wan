@@ -1,11 +1,10 @@
-use aws_lc_rs::aead::{AES_256_GCM, Aad, LessSafeKey, Nonce, UnboundKey};
+use aws_lc_rs::aead::{Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM};
 use aws_lc_rs::agreement::{self, PrivateKey as AgreementPrivateKey};
 use aws_lc_rs::hkdf::{self, Salt};
 
 use aws_lc_rs::signature::{self, Ed25519KeyPair, KeyPair as SignatureKeyPair, PqdsaKeyPair};
 use bip39::Mnemonic;
 use serde::Serialize;
-
 
 const OWNER_ENCRYPTION_PUBLIC_KEY: &str = "GW1.t4WLpPBzKEExP0d2qonenuc5B9F5StdwjgtvYkfy+3A=.pHJw6zSQl6OqYWAp2XI+BfUQJVAFrYRL26c7+8NAbFzGfaiISwWXY3CjXtpYTxsxXunCgOWhrTjLjbef8qMFJ0TD0Zikr4hcYOlehNSahkWFRLA0TsBBr2R9J0ys4NGt0KZqs3gm4xXJ7+J5cowCsROIeRIEc1BVdTRzbEOLIoacZKKO9WHI4Kg66muC2HIwjFy0s/A3LejOQ1GmGpZ7s4ympGdk8Wdl/emD96HHnJO/0dRV1eFmj2LHQZFGBoaR6Gaef1yviNgX4xAW3ko8kgJQMVqlpFQtWIx3eUa0BaV+drfB4/GPmTSjpDhMF3OcdNdwjuOexxCLbXaH78J1z6GOzbBS0KwwQhpIvjlW9VRNUEI93ForBtFHKeIlOTkY22FFCYgrOTUnpbKOLKhYSep1+ZMPzyN6b2liUGNoCGe77QUyOaOMfvdF/LVenhcHJlArNBaHE/sYlndvldy0WquCpeES5XXFJsnI6JoCE6pAK4GY4txDuJCrAsc/rkg6J0sw/qZIx3GQsOJH/+ldbtBDsfREv+qXgupR9bQoAsAnnxwSoSNKQKMkdQxS37EgLiJDG4oNLyGcn+orP9yLH6FZkJwSSzUMoPReVMdcmxWQlLQZ0CwbaNCrSmg5Z3PJz+IUyUNf0GhWzVuCWUxLn2tnf+pwT1N6CfYonexiMCajGGuuFEkS8hqxAUp/dXMCZChVwmGKh/URlvZGk6RgSpUQqrwfMibD5gN9gyEw/3duH2sjAuNGERqEB0kiBfi12IpvHEar+YaG9AgeE9ZrjjR68HW4MMh1JYo/7faWO8KBCUZGKgtYuWPClPyNglOu5RpQIctr5LWMQikCHlx0XRS4SyF25TUXb5B5qAQ6DTVRyZE2Eoou9KdIwTK5o4QEUcB5LTCe1yJXFxCD+/coCLY44Sw4oOFoTtIkptjOMEOtwoVTwxxBX5OS3dmHU1putdVpoEaPttRK6FAHaiJic2aVBnKmHeG2UHN/r6YvCPEPAzgFhaGSlRM9AMYCAJw4mCuTCeqsP4iKfPut/8F4uqVoVWplQeSCbMh7Ywxtq1yxESI/L6ObbLcGL4ZnP/oKQPhMl5hZH1Rzcup016lJUUcYpXokbkW7TCnNbRuxa1R+Ste93BApWmRlwiyX5CtDo+suiAiaZ/QIWHDJV4wwf2II9wppAtiIGyuICmey6qFLcDFoJvBmioZCDtx/ybuBbqNW6kM1DvG1BiOMjraZOuSup9ZzKNa9RtKKaYSuf0xPRjZr6tSK2lYrJUAaVvxdwZFmSikCshc6LBEpAbhksdS+uAYCpsyLZ/teNyFN76hg4NqdmnjDy9ieigAu5IV1cAIaZgZQAnCSuMOT15Orv/eM6Usj4fILEaorqKEwoJSAu3p/y8eB2oSdP6PJNhFVZYUU15AKjuBs3Ms7izwH9fiWyRVQ6Qo3UNxU0KwjlkBjzTwN2kwb3QBEbSR9Z/UJfMLFGnVra1JXx+xebQurzLuVDJMYXtu/TwVRgMJ5bPQySztew3BKwXYLNDYtMnVU209iojxcaXe7OEJcYxKei4klgIbnORztWaUxnwwicZA=";
 
@@ -58,11 +57,12 @@ pub fn generate_registration_bundle() -> Result<RegistrationBundle, String> {
     // X25519
     let x_priv = AgreementPrivateKey::from_private_key(&agreement::X25519, &x_seed)
         .map_err(|e| format!("x25519: {e}"))?;
-    let x_pub = x_priv.compute_public_key().map_err(|e| format!("x25519 pub: {e}"))?;
+    let x_pub = x_priv
+        .compute_public_key()
+        .map_err(|e| format!("x25519 pub: {e}"))?;
 
     // Ed25519
-    let e_kp = Ed25519KeyPair::from_seed_unchecked(&e_seed)
-        .map_err(|e| format!("ed25519: {e}"))?;
+    let e_kp = Ed25519KeyPair::from_seed_unchecked(&e_seed).map_err(|e| format!("ed25519: {e}"))?;
 
     // ML-DSA-65
     let m_kp = PqdsaKeyPair::from_seed(&signature::ML_DSA_65_SIGNING, &m_seed)
@@ -72,12 +72,16 @@ pub fn generate_registration_bundle() -> Result<RegistrationBundle, String> {
     let kem_alg: &'static aws_lc_rs::kem::Algorithm = &aws_lc_rs::kem::ML_KEM_768;
     let kem_dec = aws_lc_rs::kem::DecapsulationKey::generate(kem_alg)
         .map_err(|e| format!("mlkem gen: {e}"))?;
-    let kem_enc = kem_dec.encapsulation_key().map_err(|e| format!("mlkem enc: {e}"))?;
+    let kem_enc = kem_dec
+        .encapsulation_key()
+        .map_err(|e| format!("mlkem enc: {e}"))?;
 
     // Build a backup of the ML-KEM decapsulation key, encrypted with the
     // X25519-derived key using AES-256-GCM. The nonce is all zero here
     // because the key is single-use; production should use a random nonce.
-    let kem_secret_bytes = kem_dec.key_bytes().map_err(|e| format!("mlkem key_bytes: {e}"))?;
+    let kem_secret_bytes = kem_dec
+        .key_bytes()
+        .map_err(|e| format!("mlkem key_bytes: {e}"))?;
     let kem_secret_slice: &[u8] = kem_secret_bytes.as_ref();
     let unbound = UnboundKey::new(&AES_256_GCM, &x_seed).map_err(|e| format!("aead key: {e}"))?;
     let less_safe = LessSafeKey::new(unbound);
@@ -95,7 +99,12 @@ pub fn generate_registration_bundle() -> Result<RegistrationBundle, String> {
         x25519_public: hex_encode(x_pub.as_ref()),
         ed25519_public: hex_encode(e_kp.public_key().as_ref()),
         mldsa65_public: hex_encode(m_kp.public_key().as_ref()),
-        mlkem768_public: hex_encode(kem_enc.key_bytes().map_err(|e| format!("mlkem pub: {e}"))?.as_ref()),
+        mlkem768_public: hex_encode(
+            kem_enc
+                .key_bytes()
+                .map_err(|e| format!("mlkem pub: {e}"))?
+                .as_ref(),
+        ),
     })
 }
 
@@ -109,4 +118,3 @@ pub fn owner_encryption_public_key() -> &'static str {
 pub fn owner_signing_public_key() -> &'static str {
     OWNER_SIGNING_PUBLIC_KEY
 }
-

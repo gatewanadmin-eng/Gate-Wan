@@ -43,6 +43,13 @@ export default function RegistrationPage4({ onBack, initialValue, countryIso2, o
   const { t, locale } = useI18n();
   const [form, setForm] = useState<Page4Form>(initialValue ?? EMPTY_PAGE4);
   const [errors, setErrors] = useState<Page4ErrorKey[]>([]);
+  const initializedRef = useRef(false);
+  useEffect(() => {
+    if (!initializedRef.current && initialValue) {
+      setForm(initialValue);
+      initializedRef.current = true;
+    }
+  }, [initialValue]);
   const [validated, setValidated] = useState(false);
 
   useEffect(() => {

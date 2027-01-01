@@ -97,6 +97,15 @@ export default function RegistrationPage2({ onBack, onNext, initialValue, onChan
   const { t, locale } = useI18n();
   const [form, setForm] = useState<Page2Form>(initialValue ?? EMPTY_PAGE2);
   const [errors, setErrors] = useState<Page2ErrorKey[]>([]);
+  const initializedRef = useRef(false);
+  useEffect(() => {
+    if (!initializedRef.current && initialValue) {
+      setForm(initialValue);
+      setGregorianText(initialValue.birthDate ?? '');
+      setSolarText(initialValue.birthDate ? gregorianToJalali(initialValue.birthDate) ?? '' : '');
+      initializedRef.current = true;
+    }
+  }, [initialValue]);
   const [validated, setValidated] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

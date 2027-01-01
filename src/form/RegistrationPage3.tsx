@@ -40,6 +40,8 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const [modelsDir, setModelsDir] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<{ file: string; percent: number; downloaded: number; total: number } | null>(null);
+  const [fileStatuses, setFileStatuses] = useState<Record<string, string>>({});
+  const [modelFiles, setModelFiles] = useState<Array<{ name: string; size: number; present: boolean; hash_ok: boolean }> | null>(null);
   const [lockoutUntil, setLockoutUntil] = useState<number>(() => {
     try {
       return Number(localStorage.getItem(LOCKOUT_KEY) ?? '0');
@@ -125,21 +127,45 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     setStep((s) => s + 1);
   };
 
+  const captureCurrentFrame = (): string => {
+    const video = videoRef.current;
+    if (!video) return '';
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    return dataUrl.split(',')[1] ?? '';
+  };
+
+  const checkModelFiles = async () => {
+    const invoke = tauri();
+    if (!invoke) return;
+    try {
+      const result = await invoke('face_models_list');
+      setModelFiles(result as Array<{ name: string; size: number; present: boolean; hash_ok: boolean }>);
+    } catch {
+      setModelFiles(null);
+    }
+  };
+
   const downloadModels = async () => {
     const invoke = tauri();
     if (!invoke) return;
     setDownloading(true);
     setDownloadProgress(null);
+    setFileStatuses({});
     const tauriObj = (window as unknown as { __TAURI__?: { event?: { listen?: unknown } } }).__TAURI__;
     const listen = tauriObj?.event?.listen;
     let unlisten: (() => void) | null = null;
     if (typeof listen === 'function') {
       unlisten = (await (listen as (event: string, cb: (e: { payload: unknown }) => void) => Promise<() => void>)('face-model-progress', (e) => {
-        const p = e.payload as { file: string; percent: number; downloaded: number; total: number; done: boolean; hashOk: boolean };
+        const p = e.payload as { file: string; percent: number; downloaded: number; total: number; done: boolean; hashOk: boolean; status?: string };
         setDownloadProgress({ file: p.file, percent: p.percent, downloaded: p.downloaded, total: p.total });
-        if (p.done && p.hashOk) {
-          // keep last
-        }
+        const status = p.status ?? (p.done ? (p.hashOk ? 'done' : 'downloading') : 'downloading');
+        setFileStatuses((prev) => ({ ...prev, [p.file]: status }));
       })) as () => void;
     }
     try {
@@ -164,9 +190,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     }
     const invoke = tauri();
     if (!invoke) {
-      // Web test build: simulate success.
-      setMessage(t('form.page3.success'));
-      onNext();
+      setMessage(t('form.page3.mismatch'));
       return;
     }
     let refB64 = '';
@@ -187,7 +211,8 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
         }
       }
     }
-    const liveB64 = frames[frames.length - 1] ?? '';
+    const captured = captureCurrentFrame();
+    const liveB64 = captured || (frames[frames.length - 1] ?? '');
     setVerifying(true);
     setMessage(null);
     try {
@@ -267,11 +292,33 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
                 {downloadProgress.file} — {downloadProgress.percent.toFixed(1)}% ({(downloadProgress.downloaded / 1024).toFixed(1)} KB / {(downloadProgress.total / 1024).toFixed(1)} KB)
               </p>
             ) : null}
+            {Object.keys(fileStatuses).length > 0 ? (
+              <ul className="gw-hint" role="status" style={{ margin: 0, paddingInlineStart: 20 }}>
+                {Object.entries(fileStatuses).map(([file, status]) => (
+                  <li key={file} dir="ltr" style={{ wordBreak: 'break-all' }}>
+                    {file} — {status === 'skipped' ? t('form.page3.modelSkipped') : status === 'done' ? t('form.page3.modelDone') : t('form.page3.modelDownloading')}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         ) : null}
         {modelsPresent === null ? (
           <p className="gw-hint" role="status">{t('common.loading')}</p>
         ) : null}
+
+        <div className="gw-field">
+          <button type="button" className="gw-btn" onClick={checkModelFiles}>{t('form.page3.checkFiles')}</button>
+          {modelFiles ? (
+            <ul className="gw-hint" role="status" style={{ margin: 0, paddingInlineStart: 20 }}>
+              {modelFiles.map((f) => (
+                <li key={f.name} dir="ltr" style={{ wordBreak: 'break-all' }}>
+                  {f.name} — {f.present ? (f.hash_ok ? t('form.page3.fileOk') : t('form.page3.fileBad')) : t('form.page3.fileMissing')} ({(f.size / 1024).toFixed(1)} KB)
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
 
         {locked ? <p className="gw-error" role="alert">{t('form.page3.lockout')}</p> : null}
 
@@ -282,6 +329,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
           {cameraError ? <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p> : null}
           <div className="gw-camera-frame">
             <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', maxWidth: 320, borderRadius: 8 }} />
+            {cameraOn ? <div className="gw-camera-mask" aria-hidden="true" /> : null}
             {cameraOn ? <div className="gw-camera-oval" aria-hidden="true" /> : null}
           </div>
           {!cameraOn && cameraPermission !== 'denied' ? (
