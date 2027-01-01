@@ -262,8 +262,8 @@ pub fn verify_face(
 
     let ref_face = detect_face(&mut yunet, &ref_img)?;
     let live_face = detect_face(&mut yunet, &live_img)?;
-    let ref_has_face = ref_face.is_some();
-    let live_has_face = live_face.is_some();
+    let ref_has_face = ref_face.as_ref().map(|b| b.2 >= 50.0 && b.3 >= 50.0).unwrap_or(false);
+    let live_has_face = live_face.as_ref().map(|b| b.2 >= 50.0 && b.3 >= 50.0).unwrap_or(false);
     if !ref_has_face || !live_has_face {
         return Ok(FaceResult {
             matched: false,
@@ -310,9 +310,9 @@ pub fn verify_face(
     let real_prob = (p1 + p2) / 2.0;
     // Bright light and busy backgrounds can make one model unsure. Use the
     // averaged real probability and require at least one strong model vote.
-    let liveness = real_prob >= 0.4 && (a1 == 1 || a2 == 1) && p1.max(p2) >= 0.4;
+    let liveness = real_prob >= 0.5 && (a1 == 1 || a2 == 1) && p1.max(p2) >= 0.5;
 
-    let matched = score >= 0.4 && liveness;
+    let matched = score >= 0.45 && liveness;
     let message = if matched {
         "تأیید محلی".to_string()
     } else if !liveness {
@@ -384,7 +384,7 @@ fn detect_face(
             let cs = cls[i].clamp(0.0, 1.0);
             let os = obj[i].clamp(0.0, 1.0);
             let score = (cs * os).sqrt();
-            if score < 0.35 {
+            if score < 0.5 {
                 continue;
             }
             let r = (i / cols) as f32;
