@@ -755,7 +755,7 @@ button {
   left: 18%;
   width: 64%;
   height: 84%;
-  border: 2px dashed var(--gw-border, #999);
+  border: 3px dashed #2a4a8c;
   border-radius: 50%;
   pointer-events: none;
   box-sizing: border-box;

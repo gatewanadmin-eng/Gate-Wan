@@ -71,6 +71,10 @@ export default function RegistrationWizard({ onBack }: Props) {
     </main>
   );
 
+  if (!loaded) {
+    return fallback;
+  }
+
   if (page === 1) {
     return (
       <Suspense fallback={fallback}>

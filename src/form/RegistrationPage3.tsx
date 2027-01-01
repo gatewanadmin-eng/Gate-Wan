@@ -37,6 +37,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const [verifying, setVerifying] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [modelsPresent, setModelsPresent] = useState<boolean | null>(null);
+  const [modelsDir, setModelsDir] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<{ file: string; percent: number; downloaded: number; total: number } | null>(null);
   const [lockoutUntil, setLockoutUntil] = useState<number>(() => {
@@ -74,6 +75,12 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
       setModelsPresent(Boolean(present));
     } catch {
       setModelsPresent(false);
+    }
+    try {
+      const dir = await invoke('face_models_dir');
+      if (typeof dir === 'string') setModelsDir(dir);
+    } catch {
+      // ignore
     }
   };
 
@@ -250,12 +257,20 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
             <button type="button" className="gw-btn gw-btn-primary" onClick={downloadModels} disabled={downloading}>
               {downloading ? t('form.page3.downloading') : t('form.page3.download')}
             </button>
+            {modelsDir ? (
+              <p className="gw-hint" role="status" dir="ltr" style={{ wordBreak: 'break-all' }}>
+                {modelsDir}
+              </p>
+            ) : null}
             {downloading && downloadProgress ? (
               <p className="gw-hint" role="status">
                 {downloadProgress.file} — {downloadProgress.percent.toFixed(1)}% ({(downloadProgress.downloaded / 1024).toFixed(1)} KB / {(downloadProgress.total / 1024).toFixed(1)} KB)
               </p>
             ) : null}
           </div>
+        ) : null}
+        {modelsPresent === null ? (
+          <p className="gw-hint" role="status">{t('common.loading')}</p>
         ) : null}
 
         {locked ? <p className="gw-error" role="alert">{t('form.page3.lockout')}</p> : null}
@@ -283,7 +298,7 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
           </div>
         ) : null}
 
-        {step >= 3 ? (
+        {step >= 3 && modelsPresent === true ? (
           <div className="gw-field">
             <button type="button" className="gw-btn gw-btn-primary" onClick={verify} disabled={verifying || locked}>
               {verifying ? t('common.loading') : t('form.page3.verify')}

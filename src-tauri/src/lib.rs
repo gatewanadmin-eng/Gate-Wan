@@ -10,6 +10,7 @@ pub fn run() {
             db::save_registration_draft,
             db::load_registration_draft,
             face::face_models_present,
+            face::face_models_dir,
             face::download_face_models,
             face::verify_face
         ])

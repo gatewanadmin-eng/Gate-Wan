@@ -69,12 +69,29 @@ pub fn face_models_present(app: AppHandle) -> bool {
                 return false;
             }
             match fs::read(&path) {
-                Ok(bytes) => sha256_hex(&bytes) == *sha,
-                Err(_) => false,
+                Ok(bytes) => {
+                    if sha256_hex(&bytes) == *sha {
+                        true
+                    } else {
+                        // Corrupt/incomplete file: remove it from disk.
+                        let _ = fs::remove_file(&path);
+                        false
+                    }
+                }
+                Err(_) => {
+                    let _ = fs::remove_file(&path);
+                    false
+                }
             }
         }),
         Err(_) => false,
     }
+}
+
+#[tauri::command]
+pub fn face_models_dir(app: AppHandle) -> Result<String, String> {
+    let dir = models_dir(&app)?;
+    Ok(dir.to_string_lossy().to_string())
 }
 
 #[tauri::command]
@@ -84,23 +101,26 @@ pub fn download_face_models(app: AppHandle) -> Result<(), String> {
     for (idx, (name, sha)) in MODELS.iter().enumerate() {
         let path = dir.join(name);
         if path.exists() {
-            let bytes = fs::read(&path).map_err(|e| e.to_string())?;
-            if sha256_hex(&bytes) == *sha {
-                let _ = app.emit(
-                    "face-model-progress",
-                    serde_json::json!({
-                        "file": name,
-                        "fileIndex": idx,
-                        "totalFiles": total_files,
-                        "downloaded": bytes.len() as u64,
-                        "total": bytes.len() as u64,
-                        "percent": 100.0,
-                        "done": true,
-                        "hashOk": true
-                    }),
-                );
-                continue;
+            if let Ok(bytes) = fs::read(&path) {
+                if sha256_hex(&bytes) == *sha {
+                    let _ = app.emit(
+                        "face-model-progress",
+                        serde_json::json!({
+                            "file": name,
+                            "fileIndex": idx,
+                            "totalFiles": total_files,
+                            "downloaded": bytes.len() as u64,
+                            "total": bytes.len() as u64,
+                            "percent": 100.0,
+                            "done": true,
+                            "hashOk": true
+                        }),
+                    );
+                    continue;
+                }
             }
+            // Corrupt/incomplete file on disk: remove it before re-downloading.
+            let _ = fs::remove_file(&path);
         }
         let url = format!("{}{}", MODEL_BASE, name);
         let resp = ureq::get(&url).call().map_err(|e| e.to_string())?;
@@ -137,9 +157,13 @@ pub fn download_face_models(app: AppHandle) -> Result<(), String> {
             );
         }
         if sha256_hex(&buf) != *sha {
+            let _ = fs::remove_file(&path);
             return Err(format!("SHA-256 mismatch for {}", name));
         }
-        fs::write(&path, &buf).map_err(|e| e.to_string())?;
+        fs::write(&path, &buf).map_err(|e| {
+            let _ = fs::remove_file(&path);
+            e.to_string()
+        })?;
         let _ = app.emit(
             "face-model-progress",
             serde_json::json!({
@@ -170,9 +194,17 @@ pub fn verify_face(
     live_b64: String,
 ) -> Result<FaceResult, String> {
     let dir = models_dir(&app)?;
-    for (name, _) in MODELS {
-        if !dir.join(name).exists() {
+    for (name, sha) in MODELS {
+        let path = dir.join(name);
+        if !path.exists() {
             return Err(format!("Model missing: {}", name));
+        }
+        match fs::read(&path) {
+            Ok(bytes) if sha256_hex(&bytes) == *sha => {}
+            _ => {
+                let _ = fs::remove_file(&path);
+                return Err(format!("Model missing: {}", name));
+            }
         }
     }
 
