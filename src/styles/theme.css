@@ -1,0 +1,95 @@
+/* Gate Wan theme tokens. Brand blue is sampled from assets/brand/gatewan_logo.jpg (#00309b). */
+
+:root {
+  --gw-blue-950: #001640;
+  --gw-blue-900: #001f66;
+  --gw-blue-800: #002a85;
+  --gw-blue-700: #00309b;
+  --gw-blue-600: #1a4fb8;
+  --gw-blue-500: #3b6fd4;
+  --gw-blue-400: #6b95e6;
+  --gw-blue-300: #a3c0f5;
+  --gw-blue-200: #cfe0fc;
+  --gw-blue-100: #e8f0ff;
+  --gw-blue-50: #f3f7ff;
+
+  --gw-radius-sm: 10px;
+  --gw-radius-md: 16px;
+  --gw-radius-lg: 24px;
+  --gw-font: 'Vazirmatn Variable', 'Vazirmatn', system-ui, 'Segoe UI', Tahoma, sans-serif;
+
+  /* Light theme (default). Calm, low-saturation blue-gray palette. */
+  --gw-bg: #eef1f6;
+  --gw-bg-gradient: radial-gradient(120% 90% at 12% 0%, #e4e9f2 0%, transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, #dfe6f0 0%, transparent 60%), linear-gradient(160deg, #f8f9fc 0%, #eceff5 100%);
+  --gw-text: #1b2436;
+  --gw-text-muted: #5b6880;
+  --gw-border: rgba(27, 43, 82, 0.14);
+  --gw-surface: rgba(255, 255, 255, 0.82);
+  --gw-surface-strong: rgba(255, 255, 255, 0.96);
+  --gw-shadow: 0 14px 34px rgba(20, 34, 68, 0.1);
+  --gw-accent: #2a4a8c;
+  --gw-accent-soft: #e8edf7;
+  --gw-on-accent: #ffffff;
+  --gw-primary-bg: #2a4a8c;
+  --gw-primary-bg-hover: #223d75;
+  --gw-primary-text: #ffffff;
+  --gw-sim-bg: rgba(246, 240, 226, 0.95);
+  --gw-sim-border: rgba(150, 120, 60, 0.28);
+  --gw-sim-text: #5c4a1f;
+  --gw-focus: #4f6fae;
+  --gw-danger: #b3261e;
+}
+
+:root[data-theme='dark'] {
+  --gw-bg: #111318;
+  --gw-bg-gradient: radial-gradient(120% 90% at 12% 0%, #1b1f27 0%, transparent 55%),
+    radial-gradient(100% 80% at 100% 100%, #171a21 0%, transparent 60%), linear-gradient(160deg, #15181e 0%, #0f1116 100%);
+  --gw-text: #e8eaf0;
+  --gw-text-muted: #a0a7b4;
+  --gw-border: rgba(170, 180, 196, 0.18);
+  --gw-surface: rgba(27, 31, 39, 0.8);
+  --gw-surface-strong: rgba(26, 30, 38, 0.96);
+  --gw-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  --gw-accent: #9db4dc;
+  --gw-accent-soft: rgba(126, 150, 190, 0.18);
+  --gw-on-accent: #0c1320;
+  --gw-primary-bg: #34558f;
+  --gw-primary-bg-hover: #3e63a3;
+  --gw-primary-text: #f5f7fc;
+  --gw-sim-bg: rgba(46, 39, 22, 0.9);
+  --gw-sim-border: rgba(196, 170, 110, 0.32);
+  --gw-sim-text: #e6d3a3;
+  --gw-focus: #a9bde0;
+  --gw-danger: #f0a6a0;
+}
+
+/* Graphics tiers: glass blur costs GPU time. Low tier uses solid glass look without blur. */
+:root,
+:root[data-tier='medium'] {
+  --gw-blur: 10px;
+  --gw-glass-saturate: 130%;
+}
+
+:root[data-tier='high'] {
+  --gw-blur: 22px;
+  --gw-glass-saturate: 150%;
+}
+
+:root[data-tier='low'] {
+  --gw-blur: 0px;
+  --gw-glass-saturate: 100%;
+  --gw-surface: var(--gw-surface-strong);
+  --gw-shadow: 0 8px 20px rgba(20, 34, 68, 0.1);
+}
+
+:root[data-theme='dark'][data-tier='low'] {
+  --gw-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
