@@ -97,6 +97,9 @@ jobs:
                       keyPassword = keystoreProperties["password"] as String
                       storeFile = file(keystoreProperties["storeFile"] as String)
                       storePassword = keystoreProperties["password"] as String
+                      enableV1Signing = true
+                      enableV2Signing = true
+                      enableV3Signing = true
                   }
               }
 
@@ -177,8 +180,10 @@ jobs:
             exit 1
           fi
           "${APKSIGNER}" verify --verbose --print-certs "${APK}"
+          unzip -t "${APK}" >/dev/null
           mkdir -p "${RUNNER_TEMP}/gatewan-apk"
           cp "${APK}" "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk"
+          sha256sum "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk"
           ls -l "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk"
 
       - name: Upload APK artifact
@@ -200,5 +205,8 @@ jobs:
               --notes "APK for commit ${GITHUB_SHA}" \
               --latest
           fi
+          for old in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^android-build-' | grep -vx "$TAG"); do
+            gh release delete "$old" --yes --cleanup-tag
+          done
 
 
