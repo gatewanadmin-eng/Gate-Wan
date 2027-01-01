@@ -33,9 +33,10 @@ interface Props {
   onBack: () => void;
   initialValue?: Page1Form;
   onNext?: (form: Page1Form) => void;
+  onChange?: (form: Page1Form) => void;
 }
 
-export default function RegistrationPage1({ onBack, initialValue, onNext }: Props) {
+export default function RegistrationPage1({ onBack, initialValue, onNext, onChange }: Props) {
   const { t, locale } = useI18n();
   const [form, setForm] = useState<Page1Form>(initialValue ?? EMPTY_PAGE1);
   const [errors, setErrors] = useState<FieldErrorKey[]>([]);
@@ -75,7 +76,11 @@ export default function RegistrationPage1({ onBack, initialValue, onNext }: Prop
   });
 
   const change = (patch: Partial<Page1Form>, clearErrors: FieldErrorKey[]) => {
-    setForm((prev) => ({ ...prev, ...patch }));
+    setForm((prev) => {
+      const next = { ...prev, ...patch };
+      onChange?.(next);
+      return next;
+    });
     setErrors((prev) => prev.filter((key) => !clearErrors.includes(key)));
     setValidated(false);
   };

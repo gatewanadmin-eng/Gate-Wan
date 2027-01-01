@@ -265,7 +265,10 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
             <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p>
           ) : null}
           {cameraError ? <p className="gw-error" role="alert">{t('form.page3.noCamera')}</p> : null}
-          <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', maxWidth: 320, borderRadius: 8 }} />
+          <div className="gw-camera-frame">
+            <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', maxWidth: 320, borderRadius: 8 }} />
+            {cameraOn ? <div className="gw-camera-oval" aria-hidden="true" /> : null}
+          </div>
           {!cameraOn && cameraPermission !== 'denied' ? (
             <button type="button" className="gw-btn" onClick={startCamera}>{t('form.page3.startCamera')}</button>
           ) : null}

@@ -740,6 +740,27 @@ button {
   color: var(--gw-primary-text);
 }
 
+/* ---------- Camera oval guide ---------- */
+
+.gw-camera-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 320px;
+  width: 100%;
+}
+
+.gw-camera-oval {
+  position: absolute;
+  top: 8%;
+  left: 18%;
+  width: 64%;
+  height: 84%;
+  border: 2px dashed var(--gw-border, #999);
+  border-radius: 50%;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
 /* ---------- Upload zone ---------- */
 
 .gw-upload-zone {

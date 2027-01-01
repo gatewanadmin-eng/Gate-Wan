@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/messages';
 import { getCountryOptions } from './data';
@@ -28,17 +28,26 @@ interface Props {
   initialValue?: Page4Form;
   countryIso2: string | null;
   onNext?: (form: Page4Form) => void;
+  onChange?: (form: Page4Form) => void;
 }
 
 function newEntry(index: number): MobileEntry {
   return { id: `m${index}`, number: '', operator: '' };
 }
 
-export default function RegistrationPage4({ onBack, initialValue, countryIso2, onNext }: Props) {
+export default function RegistrationPage4({ onBack, initialValue, countryIso2, onNext, onChange }: Props) {
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
   const { t, locale } = useI18n();
   const [form, setForm] = useState<Page4Form>(initialValue ?? EMPTY_PAGE4);
   const [errors, setErrors] = useState<Page4ErrorKey[]>([]);
   const [validated, setValidated] = useState(false);
+
+  useEffect(() => {
+    onChangeRef.current?.(form);
+  }, [form]);
 
   const countryOption = useMemo(
     () => getCountryOptions(locale).find((item) => item.iso2 === countryIso2) ?? null,

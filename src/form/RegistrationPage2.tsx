@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
 import type { MessageKey } from '../i18n/messages';
 import {
@@ -40,6 +40,7 @@ interface Props {
   onNext?: (form: Page2Form) => void;
   initialValue?: Page2Form;
   country?: string | null;
+  onChange?: (form: Page2Form) => void;
 }
 
 async function hasImageMagic(file: File): Promise<boolean> {
@@ -88,7 +89,11 @@ async function stripMetadata(file: File): Promise<string> {
   }
 }
 
-export default function RegistrationPage2({ onBack, onNext, initialValue }: Props) {
+export default function RegistrationPage2({ onBack, onNext, initialValue, onChange }: Props) {
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
   const { t, locale } = useI18n();
   const [form, setForm] = useState<Page2Form>(initialValue ?? EMPTY_PAGE2);
   const [errors, setErrors] = useState<Page2ErrorKey[]>([]);
@@ -102,6 +107,10 @@ export default function RegistrationPage2({ onBack, onNext, initialValue }: Prop
   );
 
   const under18 = isUnder18(form.birthDate);
+
+  useEffect(() => {
+    onChangeRef.current?.(form);
+  }, [form]);
 
   const pageLabel = formatMessage(t('form.page'), {
     n: (2).toLocaleString(locale),

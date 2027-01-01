@@ -77,6 +77,9 @@ export default function RegistrationWizard({ onBack }: Props) {
         <RegistrationPage1
           initialValue={draft.page1}
           onBack={onBack}
+          onChange={(form: Page1Form) => {
+            setDraft((prev) => ({ ...prev, page1: form }));
+          }}
           onNext={(form: Page1Form) => {
             setDraft((prev) => ({ ...prev, page1: form }));
             setPage(2);
@@ -93,6 +96,9 @@ export default function RegistrationWizard({ onBack }: Props) {
           initialValue={draft.page2}
           country={draft.page1.country}
           onBack={() => setPage(1)}
+          onChange={(form: Page2Form) => {
+            setDraft((prev) => ({ ...prev, page2: form }));
+          }}
           onNext={(form: Page2Form) => {
             setDraft((prev) => ({ ...prev, page2: form }));
             setPage(3);
@@ -125,6 +131,9 @@ export default function RegistrationWizard({ onBack }: Props) {
           initialValue={draft.page4}
           countryIso2={draft.page1.country}
           onBack={() => setPage(3)}
+          onChange={(form: Page4Form) => {
+            setDraft((prev) => ({ ...prev, page4: form }));
+          }}
           onNext={(form: Page4Form) => {
             setDraft((prev) => ({ ...prev, page4: form }));
             setPage(7);
