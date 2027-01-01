@@ -430,7 +430,7 @@ fn crop_face_sface(img: &image::DynamicImage, bbox: (f32, f32, f32, f32)) -> ima
     if y2 <= y1 {
         y2 = y1 + 1;
     }
-    img.crop(x1 as u32, y1 as u32, (x2 - x1) as u32, (y2 - y1) as u32)
+    img.crop_imm(x1 as u32, y1 as u32, (x2 - x1) as u32, (y2 - y1) as u32)
 }
 
 fn crop_minifas(
@@ -473,7 +473,7 @@ fn crop_minifas(
     let y1 = top as u32;
     let cw = (right - left) as u32;
     let ch = (bottom - top) as u32;
-    img.crop(x1, y1, cw.max(1), ch.max(1))
+    img.crop_imm(x1, y1, cw.max(1), ch.max(1))
 }
 
 fn cosine(a: &[f32], b: &[f32]) -> f32 {

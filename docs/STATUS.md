@@ -279,3 +279,9 @@
 ### تست‌نشده
 - بیلد Rust/Tauri محلی ممکن نبود (glib نصب نیست)؛ CI باید آن را بررسی کند.
 - رفتار روی گوشی هنوز تست نشده است.
+
+## Fix: Rust compile error (crop_imm)
+
+- علت شکست CI (step "Test Rust"): `image::DynamicImage::crop` در image 0.25 نیاز به `&mut self` دارد، ولی توابع `crop_face_sface` و `crop_minifas` پارامتر `&DynamicImage` (immutable) می‌گیرند.
+- اصلاح: `img.crop(...)` → `img.crop_imm(...)` (نسخهٔ immutable) در هر دو تابع.
+- بررسی: کامپایل Rust با ort 2.0.0-rc.15 + image 0.25 در محیط محلی موفق شد (بدون خطای کامپایل).
