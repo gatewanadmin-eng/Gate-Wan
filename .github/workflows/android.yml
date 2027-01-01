@@ -217,14 +217,15 @@ jobs:
         env:
           RANLIB: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib
           AR: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar
-        run: npx tauri android build --ci --apk --target x86_64 --debug 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
-
-      - name: Upload build log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-build-log
-          path: build.log
+        run: |
+          set +e
+          npx tauri android build --ci --apk --target x86_64 --debug > build.log 2>&1
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "::error::BUILD FAILED (exit $rc). Tail of build.log:"
+            tail -n 60 build.log | sed 's/^/::error::/'
+          fi
+          exit $rc
 
       - name: Run emulator smoke test
         uses: reactivecircus/android-emulator-runner@v2
