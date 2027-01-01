@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk
@@ -152,6 +152,12 @@ jobs:
             python3 scripts/extract_build_error.py "$rc"
           fi
           exit $rc
+
+      - name: Upload build log on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/upload_build_log.py
 
       - name: Verify APK signature
         run: |
