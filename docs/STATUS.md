@@ -553,3 +553,22 @@
 - لینک مستقیم: https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/android-build-67/gatewan-android-arm64.apk
 - فایل دانلودشده بررسی شد: مانیفست `compileSdkVersion='36'`، `platformBuildVersionCode='36'`، `targetSdkVersion:'36'`، `minSdk 26`؛ امضای v1 و v2 و v3 معتبر؛ هر ۴ مدل چهره داخل APK؛ `unzip -t` بدون خطا.
 - نصب روی گوشی هنوز تست نشده است.
+
+## حذف نسخه‌های اپ از Releases و ساخت برای همه معماری‌های ۶۴ بیتی (درخواست مالک)
+
+### بررسی
+- تنها Release اپ، `android-build-67` بود. Release `models-v1` مدل‌ها است و دست‌نخورده ماند.
+- توضیح «اندروید ۱۶»: عدد ۳۶ (Android 16) فقط سطح API هدف برای ساخت است، نه کمترین نسخه اندروید. کمترین نسخه پشتیبانی‌شده همان Android 8 (API 26) است. این عدد از ۳۷ (Android 17 پیش‌نمایش) به ۳۶ کم شد چون بعضی گوشی‌ها APK با API 37 را «بسته معتبر نیست» رد می‌کردند.
+
+### ساخته‌شده
+- Release `android-build-67` و برچسب آن حذف شدند. الان فقط Release مدل‌ها (`models-v1`) در Releases است.
+- `.github/workflows/android.yml`:
+  - نام گردش‌کار: «Android APK (64-bit, arm64-v8a and x86_64)».
+  - هدف Rust `x86_64-linux-android` اضافه شد.
+  - ساخت با `--split-per-abi` و دو هدف `aarch64` و `x86_64` انجام می‌شود.
+  - امضا، مانیفست (SDK 36) و معماری داخل APK (`native-code`) برای هر دو APK جداگانه بررسی می‌شود.
+  - خروجی‌ها در Artifact با نام `gatewan-android-apks` و در Release با نام‌های `gatewan-android-arm64.apk` و `gatewan-android-x86_64.apk` بارگذاری می‌شوند.
+- ساختار YAML گردش‌کار با Python بررسی شد و درست است.
+
+### تست‌نشده و دلیل
+- اجرای تازه GitHub Actions و نصب APKها روی گوشی هنوز انجام نشده است.
