@@ -16,9 +16,10 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     env:
-      # Tauri CLI 2.13.1 uses compileSdk/targetSdk 37 (AGP 9.5.2) and NDK r29.
+      # Build against Android 16 (API 36). Tauri CLI 2.13.1 defaults to API 37
+      # (Android 17 preview), which some phone installers reject as invalid.
       NDK_VERSION: 29.0.13846066
-      SDK_PLATFORM: platforms;android-37.0
+      SDK_PLATFORM: platforms;android-36
       BUILD_TOOLS: 36.0.0
     steps:
       - uses: actions/checkout@v4
@@ -55,6 +56,16 @@ jobs:
 
       - name: Create Android project
         run: npx tauri android init --ci
+
+      - name: Pin Android SDK to 36
+        run: |
+          set -euo pipefail
+          GRADLE="src-tauri/gen/android/app/build.gradle.kts"
+          sed -i -E 's/compileSdk = [0-9]+/compileSdk = 36/' "${GRADLE}"
+          sed -i -E 's/targetSdk = [0-9]+/targetSdk = 36/' "${GRADLE}"
+          grep -q 'compileSdk = 36' "${GRADLE}" || { echo "::error::compileSdk patch to 36 failed"; exit 1; }
+          grep -q 'targetSdk = 36' "${GRADLE}" || { echo "::error::targetSdk patch to 36 failed"; exit 1; }
+          grep -n -E 'compileSdk|targetSdk' "${GRADLE}"
 
       - name: Add camera permission to Android manifest
         run: |
@@ -201,7 +212,12 @@ jobs:
             find "${APK_DIR}" -name '*.apk' || true
             exit 1
           fi
-          "${APKSIGNER}" verify --verbose --print-certs "${APK}"
+          PATH="${JAVA_HOME}/bin:${PATH}" "${APKSIGNER}" verify --verbose --print-certs --min-sdk-version 23 "${APK}"
+          AAPT2="${SDK_ROOT}/build-tools/${BUILD_TOOLS}/aapt2"
+          BADGING="$("${AAPT2}" dump badging "${APK}")"
+          printf '%s\n' "${BADGING}" | head -n 3
+          printf '%s\n' "${BADGING}" | grep -q "platformBuildVersionCode='36'" || { echo "::error::APK compileSdk is not 36"; exit 1; }
+          printf '%s\n' "${BADGING}" | grep -q "^targetSdkVersion:'36'" || { echo "::error::APK targetSdk is not 36"; exit 1; }
           unzip -t "${APK}" >/dev/null
           mkdir -p "${RUNNER_TEMP}/gatewan-apk"
           cp "${APK}" "${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk"

@@ -534,3 +534,18 @@
 - لینک مستقیم: https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/android-build-66/gatewan-android-arm64.apk
 - لینک مستقیم با curl بررسی شد: بدون ورود، پاسخ ۲۰۰ و نوع `application/vnd.android.package-archive`؛ فایل دانلود شده `unzip -t` بدون خطا، امضای v1 و بلوک v2/v3 دارد و هر ۴ مدل چهره داخل آن است.
 - نصب روی گوشی هنوز تست نشده است.
+
+## رفع خطای نصب APK (درخواست مالک)
+
+### بررسی
+- APK بیلد #66 (`android-build-66`) دوباره دانلود و بررسی شد: بسته سالم است (`unzip -t`)، امضای v1 (JAR) و v2 و v3 هر سه معتبرند (`apksigner verify --min-sdk-version 23`)، گواهی Gate Wan، `minSdk 26`، کتابخانه‌های بومی `arm64-v8a` ذخیره‌نشده و هم‌تراز با ۴۰۹۶ و ۱۶۳۸۴ بایت، `resources.arsc` فشرده‌نشده. پس مشکل از امضا یا خرابی فایل نبود.
+- علت احتمالی: مانیفست با `compileSdk = 37` و `targetSdk = 37` ساخته شده بود (`platformBuildVersionCode='37'`، Android 17 پیش‌نمایش). Tauri CLI نسخه 2.13.1 این مقدار را پیش‌فرض می‌گذارد. بعضی نصب‌کننده‌های گوشی (HyperOS/ColorOS/OriginOS/Flyme) APK ساخته‌شده با SDK بالاتر از Android گوشی را «بسته نامعتبر» رد می‌کنند. نمونه مشابه: Fei-Craft/DS-Bot#1540 که با compileSdk 36 حل شد.
+
+### ساخته‌شده
+- `.github/workflows/android.yml`:
+  - پلتفرم SDK به `platforms;android-36` تغییر کرد.
+  - مرحله «Pin Android SDK to 36» بعد از `tauri android init`: مقدار `compileSdk` و `targetSdk` را در `app/build.gradle.kts` به ۳۶ تغییر می‌دهد و اگر تغییر انجام نشود بیلد را متوقف می‌کند.
+  - در «Verify APK signature»: بررسی امضا با `--min-sdk-version 23` تا v1 هم بررسی شود؛ بررسی مانیفست با `aapt2 dump badging` که `platformBuildVersionCode='36'` و `targetSdkVersion:'36'` باشد.
+
+### نتیجه
+- در انتظار اجرای بیلد.
