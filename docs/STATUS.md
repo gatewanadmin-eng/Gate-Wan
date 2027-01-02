@@ -526,3 +526,11 @@
 
 ### ساخته‌شده
 - `.github/workflows/android.yml`: مرحلهٔ «Publish APK to GitHub Release» دوباره اضافه شد تا فایل APK خام (نه zip) در Release با برچسب `android-build-<شماره اجرا>` قرار بگیرد و لینک مستقیم و عمومی داشته باشد. Releaseهای قدیمی `android-build-*` پاک می‌شوند. Artifact اکشن‌ها هم می‌ماند.
+
+### نتیجه در GitHub Actions (کامیت `a214c8d`)
+- CI (اجرای `53296370284`): موفق.
+- Android APK (arm64-v8a) (اجرای `53296370204`، شماره ۶۶): موفق.
+- Release `android-build-66` ساخته شد: فایل `gatewan-android-arm64.apk` (۹۴٬۰۳۸٬۶۰۹ بایت، SHA-256 `0b22534b…c6a3`).
+- لینک مستقیم: https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/android-build-66/gatewan-android-arm64.apk
+- لینک مستقیم با curl بررسی شد: بدون ورود، پاسخ ۲۰۰ و نوع `application/vnd.android.package-archive`؛ فایل دانلود شده `unzip -t` بدون خطا، امضای v1 و بلوک v2/v3 دارد و هر ۴ مدل چهره داخل آن است.
+- نصب روی گوشی هنوز تست نشده است.
