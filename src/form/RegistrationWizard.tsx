@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider';
-import type { Page1Form, Page2Form, Page4Form, Page5Form, Page7Form, Page8Form, Page9Form } from './validation';
+import type { Page1Form, Page2Form, Page4Form, Page5Form, Page6Form, Page7Form, Page8Form, Page9Form } from './validation';
 import {
   EMPTY_PAGE1,
   EMPTY_PAGE2,
   EMPTY_PAGE4,
   EMPTY_PAGE5,
+  EMPTY_PAGE6,
   EMPTY_PAGE7,
   EMPTY_PAGE8,
   EMPTY_PAGE9,
@@ -18,6 +19,7 @@ const RegistrationPage2 = lazy(() => import('./RegistrationPage2'));
 const RegistrationPage3 = lazy(() => import('./RegistrationPage3'));
 const RegistrationPage4 = lazy(() => import('./RegistrationPage4'));
 const RegistrationPage5 = lazy(() => import('./RegistrationPage5'));
+const RegistrationPage6 = lazy(() => import('./RegistrationPage6'));
 const RegistrationPage7 = lazy(() => import('./RegistrationPage7'));
 const RegistrationPage8 = lazy(() => import('./RegistrationPage8'));
 const RegistrationPage9 = lazy(() => import('./RegistrationPage9'));
@@ -26,7 +28,7 @@ interface Props {
   onBack: () => void;
 }
 
-type Page = 1 | 2 | 3 | 4 | 5 | 7 | 8 | 9;
+type Page = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export default function RegistrationWizard({ onBack }: Props) {
   const { t } = useI18n();
@@ -36,6 +38,7 @@ export default function RegistrationWizard({ onBack }: Props) {
     page2: EMPTY_PAGE2,
     page4: EMPTY_PAGE4,
     page5: EMPTY_PAGE5,
+    page6: EMPTY_PAGE6,
     page7: EMPTY_PAGE7,
     page8: EMPTY_PAGE8,
     page9: EMPTY_PAGE9,
@@ -47,7 +50,7 @@ export default function RegistrationWizard({ onBack }: Props) {
     void loadDraft()
       .then((d) => {
         if (d) {
-          setDraft({ ...d, page5: d.page5 ?? EMPTY_PAGE5 });
+          setDraft({ ...d, page5: d.page5 ?? EMPTY_PAGE5, page6: d.page6 ?? EMPTY_PAGE6 });
           // Always start at page 1 when re-entering. Fields stay prefilled,
           // so the user can move forward/back freely through completed pages.
           if (d.page9?.photoDataUrl) {
@@ -163,6 +166,24 @@ export default function RegistrationWizard({ onBack }: Props) {
           }}
           onNext={(form: Page5Form) => {
             setDraft((prev) => ({ ...prev, page5: form }));
+            setPage(6);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  if (page === 6) {
+    return (
+      <Suspense fallback={fallback}>
+        <RegistrationPage6
+          initialValue={draft.page6}
+          onBack={() => setPage(5)}
+          onChange={(form: Page6Form) => {
+            setDraft((prev) => ({ ...prev, page6: form }));
+          }}
+          onNext={(form: Page6Form) => {
+            setDraft((prev) => ({ ...prev, page6: form }));
             setPage(7);
           }}
         />
@@ -176,7 +197,7 @@ export default function RegistrationWizard({ onBack }: Props) {
         <RegistrationPage7
           initialValue={draft.page7}
           notice={page7Notice}
-          onBack={() => setPage(5)}
+          onBack={() => setPage(6)}
           onNext={(form: Page7Form) => {
             setDraft((prev) => ({ ...prev, page7: form }));
             setPage7Notice(null);

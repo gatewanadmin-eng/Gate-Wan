@@ -254,6 +254,25 @@ export function validatePage5(form: Page5Form, employed: boolean): Page5ErrorKey
   return errors;
 }
 
+export interface Page6Form {
+  cardNumber: string;
+}
+
+export const EMPTY_PAGE6: Page6Form = {
+  cardNumber: '',
+};
+
+export type Page6ErrorKey = 'cardNumber';
+
+export function validatePage6(form: Page6Form): Page6ErrorKey[] {
+  const errors: Page6ErrorKey[] = [];
+  const value = form.cardNumber.trim();
+  if (value !== '') {
+    if (!/^[0-9]+$/.test(value) || value.length > 19) errors.push('cardNumber');
+  }
+  return errors;
+}
+
 export interface Page4Form {
   entries: MobileEntry[];
   sameOperator: boolean;

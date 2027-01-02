@@ -1,10 +1,11 @@
-import type { Page1Form, Page2Form, Page4Form, Page5Form, Page7Form, Page8Form, Page9Form } from './validation';
+import type { Page1Form, Page2Form, Page4Form, Page5Form, Page6Form, Page7Form, Page8Form, Page9Form } from './validation';
 
 export interface RegistrationDraft {
   page1: Page1Form;
   page2: Page2Form;
   page4: Page4Form;
   page5: Page5Form;
+  page6: Page6Form;
   page7: Page7Form;
   page8: Page8Form;
   page9: Page9Form;
