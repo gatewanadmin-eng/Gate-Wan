@@ -503,6 +503,16 @@
 - Rust در این محیط کامپایل نشد (cargo نصب نیست)؛ CI باید بررسی کند.
 - روی گوشی دیده نشد.
 
+### رفع خطای CI
+- بار اول CI (کامیت `a42a451`) در «Test Rust» شکست خورد، چون فایل‌های `src-tauri/assets/models/face` در CI وجود نداشتند. مرحلهٔ یکسان «Fetch face models into bundle» به `.github/workflows/ci.yml` اضافه شد (کامیت `30c1eaf`).
+
+### نتیجه در GitHub Actions (کامیت `30c1eaf`)
+- CI (اجرای `53291996661`): موفق (وب و Rust).
+- Android APK (arm64-v8a) (اجرای `53291996595`): موفق؛ هر ۲۵ مرحله از جمله «Fetch face models into bundle»، ساخت، «Verify APK signature» و بارگذاری artifact گذشتند.
+  - صفحهٔ اجرا: https://github.com/gatewanadmin-eng/Gate-Wan/actions/runs/53291996595
+  - اجرای اول با همان کد (`a42a451`، اجرای `53291059478`): artifact `gatewan-android-arm64` حدود ۶۵ مگابایت (۶۵٬۴۰۳٬۱۶۵ بایت).
+- Web test build (GitHub Pages) برای `a42a451` (اجرای `53291059538`): موفق.
+
 ### تست‌نشده و دلیل
 - نصب APK جدید و آماده‌سازی/احراز چهره روی گوشی تست نشده است.
 - کپی ۴۲ مگابایت مدل از داخل APK در اولین اجرا روی گوشی تست نشده است.
