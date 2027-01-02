@@ -15,15 +15,6 @@ type Challenge = (typeof CHALLENGES)[number];
 const LOCKOUT_KEY = 'gw_face_lockout';
 const ATTEMPTS_KEY = 'gw_face_attempts';
 
-type DownloadStatus = 'downloading' | 'done' | 'skipped';
-
-interface DownloadEntry {
-  status: DownloadStatus;
-  percent: number;
-  downloaded: number;
-  total: number;
-}
-
 function CheckIcon() {
   return (
     <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -63,9 +54,8 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const [verifying, setVerifying] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [modelsPresent, setModelsPresent] = useState<boolean | null>(null);
-  const [downloading, setDownloading] = useState(false);
-  const [downloads, setDownloads] = useState<Record<string, DownloadEntry>>({});
-  const [downloadCounts, setDownloadCounts] = useState<{ index: number; total: number } | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [prepareError, setPrepareError] = useState(false);
   const [modelFiles, setModelFiles] = useState<Array<{ name: string; size: number; present: boolean; hash_ok: boolean }> | null>(null);
   const [lockoutUntil, setLockoutUntil] = useState<number>(() => {
     try {
@@ -124,12 +114,17 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
       setModelsPresent(true);
       return;
     }
+    setPreparing(true);
+    setPrepareError(false);
     try {
-      const present = await invoke('face_models_present');
-      setModelsPresent(Boolean(present));
-      if (present) await checkModelFiles();
+      await invoke('ensure_face_models');
+      setModelsPresent(true);
+      await checkModelFiles();
     } catch {
       setModelsPresent(false);
+      setPrepareError(true);
+    } finally {
+      setPreparing(false);
     }
   };
 
@@ -163,61 +158,6 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
     return dataUrl.split(',')[1] ?? '';
-  };
-
-  const downloadModels = async () => {
-    const invoke = tauri();
-    if (!invoke) return;
-    setDownloading(true);
-    setMessage(null);
-    setDownloads({});
-    setDownloadCounts(null);
-    const tauriObj = (window as unknown as { __TAURI__?: { event?: { listen?: unknown } } }).__TAURI__;
-    const listen = tauriObj?.event?.listen;
-    let unlisten: (() => void) | null = null;
-    if (typeof listen === 'function') {
-      unlisten = (await (listen as (event: string, cb: (e: { payload: unknown }) => void) => Promise<() => void>)('face-model-progress', (e) => {
-        const p = e.payload as {
-          file: string;
-          fileIndex?: number;
-          totalFiles?: number;
-          percent: number;
-          downloaded: number;
-          total: number;
-          done: boolean;
-          hashOk: boolean;
-          status?: string;
-        };
-        if (typeof p.fileIndex === 'number' && typeof p.totalFiles === 'number') {
-          setDownloadCounts({ index: p.fileIndex + 1, total: p.totalFiles });
-        }
-        const status: DownloadStatus =
-          p.status === 'skipped' ? 'skipped' : p.status === 'done' || (p.done && p.hashOk) ? 'done' : 'downloading';
-        setDownloads((prev) => {
-          const old = prev[p.file];
-          // Keep a finished file finished if a late progress event arrives.
-          if (old && old.status !== 'downloading' && status === 'downloading') return prev;
-          return {
-            ...prev,
-            [p.file]: { status, percent: p.percent, downloaded: p.downloaded, total: p.total },
-          };
-        });
-      })) as () => void;
-    }
-    try {
-      try {
-        await invoke('download_face_models');
-        setModelsPresent(true);
-        await checkModelFiles();
-      } catch {
-        setDownloadCounts(null);
-        setDownloads({});
-        setMessage(t('form.page3.downloadFailedVpn'));
-      }
-    } finally {
-      setDownloading(false);
-      if (unlisten) unlisten();
-    }
   };
 
   const verify = async () => {
@@ -302,18 +242,6 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
   const locked = Date.now() < lockoutUntil;
   const modelsAllOk = modelFiles ? modelFiles.length > 0 && modelFiles.every((f) => f.present && f.hash_ok) : false;
   const modelsReady = modelsPresent === true && modelsAllOk;
-  const downloadEntries = Object.entries(downloads);
-  const overallPercent = downloadEntries.length
-    ? downloadEntries.reduce((sum, [, entry]) => sum + (entry.status === 'downloading' ? entry.percent : 100), 0) /
-      downloadEntries.length
-    : 0;
-  const downloadLabel = (status: DownloadStatus): string =>
-    status === 'skipped'
-      ? t('form.page3.modelSkipped')
-      : status === 'done'
-        ? t('form.page3.modelDone')
-        : t('form.page3.modelDownloading');
-
   return (
     <main className="gw-main gw-form-main">
       <section className="gw-card gw-form-card" aria-labelledby="gw-form-title">
@@ -341,62 +269,11 @@ export default function RegistrationPage3({ onBack, referenceFaceDataUrl, onNext
           </ol>
         </div>
 
-        {modelsPresent === false ? (
-          <div className="gw-field">
-            <button type="button" className="gw-btn gw-btn-primary" onClick={downloadModels} disabled={downloading}>
-              {downloading ? t('form.page3.downloading') : t('form.page3.download')}
-            </button>
-          </div>
+        {preparing ? (
+          <p className="gw-hint" role="status">{t('form.page3.preparing')}</p>
         ) : null}
-        {modelsPresent === null ? (
-          <p className="gw-hint" role="status">{t('common.loading')}</p>
-        ) : null}
-        {downloading || downloadEntries.length > 0 ? (
-          <div className="gw-download" role="status" aria-live="polite">
-            <div className="gw-download-head">
-              <span className="gw-download-title">
-                {downloading ? t('form.page3.downloading') : t('form.page3.downloadComplete')}
-              </span>
-              {downloadCounts ? (
-                <span className="gw-download-count" dir="ltr">
-                  {downloadCounts.index} / {downloadCounts.total}
-                </span>
-              ) : null}
-            </div>
-            <div
-              className="gw-progress gw-download-progress"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(overallPercent)}
-            >
-              <div
-                className="gw-progress-bar"
-                style={{ width: `${Math.max(0, Math.min(100, overallPercent))}%` }}
-              />
-            </div>
-            <ul className="gw-dl-list">
-              {downloadEntries.map(([file, entry]) => (
-                <li key={file} className={`gw-dl-item gw-dl-${entry.status}`}>
-                  <span className="gw-dl-badge">
-                    {entry.status === 'downloading' ? null : <CheckIcon />}
-                    {downloadLabel(entry.status)}
-                  </span>
-                  <span className="gw-dl-name" dir="ltr">{file}</span>
-                  <span className="gw-dl-meta" dir="ltr">
-                    {entry.status === 'downloading'
-                      ? `${entry.percent.toFixed(1)}%`
-                      : `${(entry.downloaded / 1024).toFixed(1)} KB`}
-                  </span>
-                  {entry.status === 'downloading' ? (
-                    <span className="gw-dl-bar" aria-hidden="true">
-                      <span style={{ width: `${Math.max(0, Math.min(100, entry.percent))}%` }} />
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </div>
+        {prepareError ? (
+          <p className="gw-error" role="alert">{t('form.page3.prepareFailed')}</p>
         ) : null}
 
         <div className="gw-field">

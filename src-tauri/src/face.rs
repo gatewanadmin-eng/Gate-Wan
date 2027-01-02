@@ -4,9 +4,10 @@ use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::OnceLock;
+use tauri::path::BaseDirectory;
 use tauri::AppHandle;
-use tauri::Emitter;
 use tauri::Manager;
+use tauri_plugin_fs::FsExt;
 
 static ORT_ENV: OnceLock<ort::environment::Environment> = OnceLock::new();
 
@@ -26,9 +27,6 @@ pub struct FaceResult {
     pub score: f32,
     pub message: String,
 }
-
-const MODEL_BASE: &str =
-    "https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/models-v1/";
 
 const MODELS: &[(&str, &str)] = &[
     (
@@ -129,96 +127,38 @@ pub fn face_models_list(app: AppHandle) -> Result<Vec<ModelFileStatus>, String> 
 }
 
 #[tauri::command]
-pub fn download_face_models(app: AppHandle) -> Result<(), String> {
+pub fn ensure_face_models(app: AppHandle) -> Result<(), String> {
     let dir = models_dir(&app)?;
-    let total_files = MODELS.len() as u64;
-    // Fail fast when the external service is unreachable (for example without a VPN).
-    let config = ureq::Agent::config_builder()
-        .timeout_connect(Some(std::time::Duration::from_secs(8)))
-        .build();
-    let agent: ureq::Agent = config.into();
-    for (idx, (name, sha)) in MODELS.iter().enumerate() {
+    for (name, sha) in MODELS {
         let path = dir.join(name);
-        if path.exists() {
-            if let Ok(bytes) = fs::read(&path) {
-                if sha256_hex(&bytes) == *sha {
-                    let _ = app.emit(
-                        "face-model-progress",
-                        serde_json::json!({
-                                "file": name,
-                                "fileIndex": idx,
-                                "totalFiles": total_files,
-                                "downloaded": bytes.len() as u64,
-                                "total": bytes.len() as u64,
-                                "percent": 100.0,
-                            "done": true,
-                            "hashOk": true,
-                            "status": "skipped"
-                        }),
-                    );
-                    continue;
-                }
+        if let Ok(bytes) = fs::read(&path) {
+            if sha256_hex(&bytes) == *sha {
+                continue;
             }
-            // Corrupt/incomplete file on disk: remove it before re-downloading.
-            let _ = fs::remove_file(&path);
         }
-        let url = format!("{}{}", MODEL_BASE, name);
-        let resp = agent.get(&url).call().map_err(|e| e.to_string())?;
-        let total = resp.body().content_length().unwrap_or(0);
-        let mut reader = resp.into_body().into_reader();
-        let mut buf = Vec::new();
-        use std::io::Read;
-        let mut chunk = vec![0u8; 65536];
-        let mut downloaded: u64 = 0;
-        loop {
-            let n = reader.read(&mut chunk).map_err(|e| e.to_string())?;
-            if n == 0 {
-                break;
-            }
-            buf.extend_from_slice(&chunk[..n]);
-            downloaded += n as u64;
-            let percent = if total > 0 {
-                (downloaded as f64 / total as f64) * 100.0
-            } else {
-                0.0
-            };
-            let _ = app.emit(
-                "face-model-progress",
-                serde_json::json!({
-                    "file": name,
-                    "fileIndex": idx,
-                    "totalFiles": total_files,
-                    "downloaded": downloaded,
-                    "total": total,
-                    "percent": percent,
-                    "done": false,
-                    "hashOk": false,
-                    "status": "downloading"
-                }),
-            );
-        }
-        if sha256_hex(&buf) != *sha {
-            let _ = fs::remove_file(&path);
+        let _ = fs::remove_file(&path);
+        // Models are bundled with the app. On Android resources live inside the
+        // APK, so read them through the fs plugin instead of std::fs.
+        let resource = app
+            .path()
+            .resolve(
+                format!("assets/models/face/{}", name),
+                BaseDirectory::Resource,
+            )
+            .map_err(|e| e.to_string())?;
+        let bytes = app
+            .fs()
+            .read(resource)
+            .map_err(|e| format!("{}: {}", name, e))?;
+        if sha256_hex(&bytes) != *sha {
             return Err(format!("SHA-256 mismatch for {}", name));
         }
-        fs::write(&path, &buf).map_err(|e| {
-            let _ = fs::remove_file(&path);
+        let tmp = dir.join(format!("{}.tmp", name));
+        fs::write(&tmp, &bytes).map_err(|e| e.to_string())?;
+        fs::rename(&tmp, &path).map_err(|e| {
+            let _ = fs::remove_file(&tmp);
             e.to_string()
         })?;
-        let _ = app.emit(
-            "face-model-progress",
-            serde_json::json!({
-                "file": name,
-                "fileIndex": idx,
-                "totalFiles": total_files,
-                "downloaded": downloaded,
-                "total": total,
-                "percent": 100.0,
-                "done": true,
-                "hashOk": true,
-                "status": "done"
-            }),
-        );
     }
     Ok(())
 }

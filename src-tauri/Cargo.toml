@@ -29,7 +29,6 @@ base64 = "0.23"
 ort = { version = "2.0.0-rc.15", features = ["download-binaries", "ndarray"] }
 image = "0.25"
 ndarray = "0.17"
-ureq = { version = "3", features = ["rustls"] }
 sha2 = "0.10"
 
 [profile.release]

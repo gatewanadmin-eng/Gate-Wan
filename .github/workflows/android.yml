@@ -66,6 +66,28 @@ jobs:
       - name: Generate app icons from brand logo
         run: npx tauri icon assets/brand/app-icon.json
 
+      - name: Fetch face models into bundle
+        run: |
+          set -euo pipefail
+          DIR="src-tauri/assets/models/face"
+          mkdir -p "${DIR}"
+          BASE="https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/models-v1"
+          for name in \
+            face_detection_yunet_2023mar.onnx \
+            face_recognition_sface_2021dec.1.onnx \
+            minifasnet_v2_scale2.7_80x80.onnx \
+            minifasnet_v1se_scale4.0_80x80.onnx; do
+            curl -fL --retry 5 --retry-delay 3 --retry-all-errors -o "${DIR}/${name}" "${BASE}/${name}"
+          done
+          cat > /tmp/face-models.sha256 <<'EOF'
+          8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4  src-tauri/assets/models/face/face_detection_yunet_2023mar.onnx
+          0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79  src-tauri/assets/models/face/face_recognition_sface_2021dec.1.onnx
+          849418233b941282f40308e78b40b2b3ba31994e9b4ba7ec0633e779e148660d  src-tauri/assets/models/face/minifasnet_v2_scale2.7_80x80.onnx
+          857475837cee402d3d365faa9f83b70edc4ff4a08bb8e2ca855665b3636e2c10  src-tauri/assets/models/face/minifasnet_v1se_scale4.0_80x80.onnx
+          EOF
+          sha256sum -c /tmp/face-models.sha256
+          ls -l "${DIR}"
+
       - name: Add release signing to Gradle config
         run: |
           python3 - <<'PY'

@@ -52,7 +52,7 @@ pub fn run() {
             face::face_models_present,
             face::face_models_dir,
             face::face_models_list,
-            face::download_face_models,
+            face::ensure_face_models,
             face::verify_face,
             save_text_file,
             open_location_settings,
