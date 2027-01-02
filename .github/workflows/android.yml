@@ -1,4 +1,4 @@
-name: Android APK (64-bit, arm64-v8a and x86_64)
+name: Android APK (arm64-v8a)
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-apk
@@ -31,12 +31,12 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android x86_64-linux-android
+          targets: aarch64-linux-android
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
-          key: android-arm64-x86_64
+          key: android-arm64
 
       - uses: actions/setup-java@v4
         with:
@@ -174,17 +174,15 @@ jobs:
           storeFile=${KEYSTORE_PATH}
           EOF
 
-      - name: Build signed APKs (arm64-v8a, x86_64)
+      - name: Build signed APK (arm64-v8a)
         env:
           RANLIB: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib
           AR: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar
           CARGO_TARGET_AARCH64_LINUX_ANDROID_RANLIB: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib
           CARGO_TARGET_AARCH64_LINUX_ANDROID_AR: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar
-          CARGO_TARGET_X86_64_LINUX_ANDROID_RANLIB: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ranlib
-          CARGO_TARGET_X86_64_LINUX_ANDROID_AR: ${{ env.NDK_HOME }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar
         run: |
           set +e
-          npx tauri android build --ci --apk --split-per-abi --target aarch64 --target x86_64 > build.log 2>&1
+          npx tauri android build --ci --apk --target aarch64 > build.log 2>&1
           rc=$?
           if [ $rc -ne 0 ]; then
             python3 scripts/extract_build_error.py "$rc"
@@ -203,57 +201,36 @@ jobs:
           git commit -m "ci: build log $(date -u +%Y%m%dT%H%M%SZ)" || true
           git push https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git debug-logs --force
 
-      - name: Verify APK signatures
+      - name: Verify APK signature
         run: |
           SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           APKSIGNER="${SDK_ROOT}/build-tools/${BUILD_TOOLS}/apksigner"
           AAPT2="${SDK_ROOT}/build-tools/${BUILD_TOOLS}/aapt2"
           APK_DIR="src-tauri/gen/android/app/build/outputs/apk"
+          APK="$(find "${APK_DIR}" -name '*.apk' ! -name '*unsigned*' | head -n 1)"
+          if [ -z "${APK}" ]; then
+            echo "::error::No signed APK was produced."
+            find "${APK_DIR}" -name '*.apk' || true
+            exit 1
+          fi
+          echo "=== arm64-v8a: ${APK} ==="
+          PATH="${JAVA_HOME}/bin:${PATH}" "${APKSIGNER}" verify --verbose --print-certs --min-sdk-version 23 "${APK}"
+          BADGING="$("${AAPT2}" dump badging "${APK}")"
+          printf '%s\n' "${BADGING}" | head -n 3
+          printf '%s\n' "${BADGING}" | grep -q "platformBuildVersionCode='36'" || { echo "::error::APK compileSdk is not 36"; exit 1; }
+          printf '%s\n' "${BADGING}" | grep -q "^targetSdkVersion:'36'" || { echo "::error::APK targetSdk is not 36"; exit 1; }
+          printf '%s\n' "${BADGING}" | grep -q "native-code: 'arm64-v8a'" || { echo "::error::APK native code is not arm64-v8a"; exit 1; }
+          unzip -t "${APK}" >/dev/null
           OUT_DIR="${RUNNER_TEMP}/gatewan-apk"
           mkdir -p "${OUT_DIR}"
-          for entry in "arm64:arm64-v8a" "x86_64:x86_64"; do
-            abi_dir="${entry%%:*}"
-            abi_name="${entry##*:}"
-            APK="$(find "${APK_DIR}/${abi_dir}" -name '*.apk' ! -name '*unsigned*' | head -n 1)"
-            if [ -z "${APK}" ]; then
-              echo "::error::No signed APK was produced for ${abi_name}."
-              find "${APK_DIR}" -name '*.apk' || true
-              exit 1
-            fi
-            echo "=== ${abi_name}: ${APK} ==="
-            PATH="${JAVA_HOME}/bin:${PATH}" "${APKSIGNER}" verify --verbose --print-certs --min-sdk-version 23 "${APK}"
-            BADGING="$("${AAPT2}" dump badging "${APK}")"
-            printf '%s\n' "${BADGING}" | head -n 3
-            printf '%s\n' "${BADGING}" | grep -q "platformBuildVersionCode='36'" || { echo "::error::APK compileSdk is not 36 (${abi_name})"; exit 1; }
-            printf '%s\n' "${BADGING}" | grep -q "^targetSdkVersion:'36'" || { echo "::error::APK targetSdk is not 36 (${abi_name})"; exit 1; }
-            printf '%s\n' "${BADGING}" | grep -q "native-code: '${abi_name}'" || { echo "::error::APK native code is not ${abi_name}"; exit 1; }
-            unzip -t "${APK}" >/dev/null
-            cp "${APK}" "${OUT_DIR}/gatewan-android-${abi_dir}.apk"
-            sha256sum "${OUT_DIR}/gatewan-android-${abi_dir}.apk"
-            ls -l "${OUT_DIR}/gatewan-android-${abi_dir}.apk"
-          done
+          cp "${APK}" "${OUT_DIR}/gatewan-android-arm64.apk"
+          sha256sum "${OUT_DIR}/gatewan-android-arm64.apk"
+          ls -l "${OUT_DIR}/gatewan-android-arm64.apk"
 
-      - name: Upload APK artifacts
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gatewan-android-apks
-          path: ${{ runner.temp }}/gatewan-apk/*.apk
-
-      - name: Publish APK to GitHub Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG="android-build-${GITHUB_RUN_NUMBER}"
-          APKS="${RUNNER_TEMP}/gatewan-apk/gatewan-android-arm64.apk ${RUNNER_TEMP}/gatewan-apk/gatewan-android-x86_64.apk"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" $APKS --clobber
-          else
-            gh release create "$TAG" $APKS \
-              --title "Gate Wan Android APK (build ${GITHUB_RUN_NUMBER})" \
-              --notes "APKs (arm64-v8a, x86_64) for commit ${GITHUB_SHA}"
-          fi
-          for old in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep '^android-build-' | grep -vx "$TAG"); do
-            gh release delete "$old" --yes --cleanup-tag
-          done
+          name: gatewan-android-arm64
+          path: ${{ runner.temp }}/gatewan-apk/gatewan-android-arm64.apk
 
 
