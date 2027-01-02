@@ -547,5 +547,9 @@
   - مرحله «Pin Android SDK to 36» بعد از `tauri android init`: مقدار `compileSdk` و `targetSdk` را در `app/build.gradle.kts` به ۳۶ تغییر می‌دهد و اگر تغییر انجام نشود بیلد را متوقف می‌کند.
   - در «Verify APK signature»: بررسی امضا با `--min-sdk-version 23` تا v1 هم بررسی شود؛ بررسی مانیفست با `aapt2 dump badging` که `platformBuildVersionCode='36'` و `targetSdkVersion:'36'` باشد.
 
-### نتیجه
-- در انتظار اجرای بیلد.
+### نتیجه در GitHub Actions (کامیت `334230e`)
+- Android APK (arm64-v8a) (اجرای `53300159846`، شماره ۶۷): موفق.
+- Release `android-build-67` ساخته شد: فایل `gatewan-android-arm64.apk` (۹۴٬۰۳۸٬۶۱۹ بایت، SHA-256 `7e1614e1…e845`).
+- لینک مستقیم: https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/android-build-67/gatewan-android-arm64.apk
+- فایل دانلودشده بررسی شد: مانیفست `compileSdkVersion='36'`، `platformBuildVersionCode='36'`، `targetSdkVersion:'36'`، `minSdk 26`؛ امضای v1 و v2 و v3 معتبر؛ هر ۴ مدل چهره داخل APK؛ `unzip -t` بدون خطا.
+- نصب روی گوشی هنوز تست نشده است.
