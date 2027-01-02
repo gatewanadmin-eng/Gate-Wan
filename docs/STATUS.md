@@ -570,5 +570,14 @@
   - خروجی‌ها در Artifact با نام `gatewan-android-apks` و در Release با نام‌های `gatewan-android-arm64.apk` و `gatewan-android-x86_64.apk` بارگذاری می‌شوند.
 - ساختار YAML گردش‌کار با Python بررسی شد و درست است.
 
+### نتیجه در GitHub Actions (کامیت `12e0e57`)
+- CI (اجرای `53303415582`): موفق (وب و Rust).
+- Android APK (64-bit, arm64-v8a and x86_64) (اجرای `53303415632`، شماره ۶۸): موفق. امضای هر دو APK، SDK 36 و معماری داخل هر APK در گردش‌کار بررسی شد.
+- Release `android-build-68` با دو فایل ساخته شد:
+  - `gatewan-android-arm64.apk` (۹۴٬۰۳۸٬۶۱۹ بایت): https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/android-build-68/gatewan-android-arm64.apk
+  - `gatewan-android-x86_64.apk` (۹۷٬۲۳۰٬۸۳۴ بایت): https://github.com/gatewanadmin-eng/Gate-Wan/releases/download/android-build-68/gatewan-android-x86_64.apk
+- هر دو لینک مستقیم با curl بدون ورود پاسخ ۲۰۰ و نوع `application/vnd.android.package-archive` دادند.
+- Artifact اکشن‌ها با نام `gatewan-android-apks` هر دو فایل را دارد.
+
 ### تست‌نشده و دلیل
-- اجرای تازه GitHub Actions و نصب APKها روی گوشی هنوز انجام نشده است.
+- نصب APKها روی گوشی هنوز انجام نشده است.
