@@ -132,6 +132,11 @@ pub fn face_models_list(app: AppHandle) -> Result<Vec<ModelFileStatus>, String> 
 pub fn download_face_models(app: AppHandle) -> Result<(), String> {
     let dir = models_dir(&app)?;
     let total_files = MODELS.len() as u64;
+    // Fail fast when the external service is unreachable (for example without a VPN).
+    let config = ureq::Agent::config_builder()
+        .timeout_connect(Some(std::time::Duration::from_secs(8)))
+        .build();
+    let agent: ureq::Agent = config.into();
     for (idx, (name, sha)) in MODELS.iter().enumerate() {
         let path = dir.join(name);
         if path.exists() {
@@ -158,7 +163,7 @@ pub fn download_face_models(app: AppHandle) -> Result<(), String> {
             let _ = fs::remove_file(&path);
         }
         let url = format!("{}{}", MODEL_BASE, name);
-        let resp = ureq::get(&url).call().map_err(|e| e.to_string())?;
+        let resp = agent.get(&url).call().map_err(|e| e.to_string())?;
         let total = resp.body().content_length().unwrap_or(0);
         let mut reader = resp.into_body().into_reader();
         let mut buf = Vec::new();
